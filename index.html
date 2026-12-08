@@ -285,14 +285,20 @@
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTEgSx6qoU7R81vMiyDEjYucNOl1BGe8pBKo2AzYeZu1m7sARCWR4JxsNBP15gslIHUke2hAoINRUvh/pub?gid=2146858056&single=true&output=csv";
     const CENTER = { lat: 52.4778, lng: -1.8989 };
-    const AREA_COLOR = {
-      "New Street Station": "#1967d2",
-      "Chinatown / Southside": "#d93025",
-      "Eastside / Digbeth": "#188038",
-      "Snow Hill / Colmore": "#007b83",
-      "Jewellery Quarter": "#e37400",
-      "Westside / Five Ways": "#8430ce",
-    };
+
+    // 5-tier price heatmap colors (green = cheapest -> red = most expensive, grey = N/A)
+    function priceColor(val, minVal, maxVal) {
+      if (val == null) return { fill: "#94a3b8", text: "#ffffff" };
+      if (minVal == null || maxVal == null || maxVal === minVal) {
+        return { fill: "#137333", text: "#ffffff" };
+      }
+      const ratio = (val - minVal) / (maxVal - minVal);
+      if (ratio <= 0.20) return { fill: "#137333", text: "#ffffff" }; // Cheapest (Dark Green)
+      if (ratio <= 0.42) return { fill: "#4caf50", text: "#ffffff" }; // Budget (Green)
+      if (ratio <= 0.65) return { fill: "#eab308", text: "#1b365d" }; // Mid-range (Yellow, dark text)
+      if (ratio <= 0.85) return { fill: "#ea580c", text: "#ffffff" }; // Pricey (Orange)
+      return { fill: "#dc2626", text: "#ffffff" };                    // Most Expensive (Red)
+    }
 
     const PARKS = [
       { id: 1, sheetName: "APCOA Birmingham New Street (Short Stay)", name: "APCOA New St (Short Stay)", area: "New Street Station", lat: 52.4772, lng: -1.8999, dist: 0.05, walk: "1 min", h1: 3.4, h2: 6.2, h3: 9.0, h4: 12.0, h5: null, h6: null, h24: null, caz: "Inside (£8/day)", q: "Birmingham New Street Station Short Stay Car Park Queens Drive B2 4ND" },
@@ -637,6 +643,7 @@
         .filter(p => currentArea === "ALL" || p.area === currentArea);
       const vals = visible.map(p => p[currentDur]).filter(v => v != null);
       const minVal = vals.length ? Math.min(...vals) : null;
+      const maxVal = vals.length ? Math.max(...vals) : null;
 
       lastPinCoords = computePinPositions(visible, minSpacing);
 
@@ -679,37 +686,50 @@
         <text x="${CX}" y="${(CY - 10*s).toFixed(1)}" text-anchor="middle" fill="#1b365d" font-size="${(10.5*s).toFixed(1)}" font-weight="700">New St Station</text>
       </g>`;
 
-      // Numbered smaller pins (separated cleanly)
+      // Numbered smaller pins colored by price tier (Green = cheapest -> Red = most expensive)
       visible.forEach(p => {
         const pt = lastPinCoords.get(p.idx);
-        const col = AREA_COLOR[p.area] || "#1967d2";
         const isSel = selectedIdx === p.idx;
         const val = p[currentDur];
         const isCheapest = minVal !== null && val === minVal;
+        const pc = priceColor(val, minVal, maxVal);
         const r = isSel ? selR : (isCheapest ? cheapR : baseR);
         out += `<g class="pin" data-idx="${p.idx}">
-          ${isSel ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${(r + 4.5*s).toFixed(1)}" fill="${col}" fill-opacity="0.22" />` : ""}
-          <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r.toFixed(2)}" fill="${isCheapest ? '#137333' : col}" stroke="#ffffff" stroke-width="${strokeW.toFixed(2)}" />
-          <text x="${pt.x.toFixed(1)}" y="${(pt.y + fontSz * 0.36).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${fontSz.toFixed(2)}" font-weight="700" pointer-events="none">${p.id}</text>
+          ${isSel ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${(r + 4.5*s).toFixed(1)}" fill="${pc.fill}" fill-opacity="0.28" />` : ""}
+          <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r.toFixed(2)}" fill="${pc.fill}" stroke="#ffffff" stroke-width="${strokeW.toFixed(2)}" />
+          <text x="${pt.x.toFixed(1)}" y="${(pt.y + fontSz * 0.36).toFixed(1)}" text-anchor="middle" fill="${pc.text}" font-size="${fontSz.toFixed(2)}" font-weight="700" pointer-events="none">${p.id}</text>
         </g>`;
       });
 
-      // Fixed legend bar at bottom of current viewBox
+      // Dynamic price-tier legend bar at bottom of current viewBox
       const vw = VB_W / zoom, vh = VB_H / zoom;
       const ly = panY + vh - (14 / zoom);
       let lx = panX + (16 / zoom);
-      [
+      const span = (minVal != null && maxVal != null) ? (maxVal - minVal) : 0;
+      const t1 = minVal != null ? (minVal + span * 0.20) : null;
+      const t2 = minVal != null ? (minVal + span * 0.42) : null;
+      const t3 = minVal != null ? (minVal + span * 0.65) : null;
+      const t4 = minVal != null ? (minVal + span * 0.85) : null;
+      const durLbl = DURS.find(d => d.key === currentDur)?.lbl || "";
+      const legendItems = minVal != null && span > 0 ? [
+        { label: `Cheapest (£${minVal.toFixed(2)}–£${t1.toFixed(2)})`, color: "#137333" },
+        { label: `Budget (–£${t2.toFixed(2)})`, color: "#4caf50" },
+        { label: `Mid (–£${t3.toFixed(2)})`, color: "#eab308" },
+        { label: `Pricey (–£${t4.toFixed(2)})`, color: "#ea580c" },
+        { label: `High (£${t4.toFixed(2)}+)`, color: "#dc2626" },
+        { label: `N/A (${durLbl})`, color: "#94a3b8" },
+      ] : [
         { label: "Cheapest", color: "#137333" },
-        { label: "New St", color: "#1967d2" },
-        { label: "Chinatown", color: "#d93025" },
-        { label: "Digbeth", color: "#188038" },
-        { label: "Snow Hill", color: "#007b83" },
-        { label: "JQ", color: "#e37400" },
-        { label: "Westside", color: "#8430ce" },
-      ].forEach(item => {
-        out += `<circle cx="${lx.toFixed(1)}" cy="${(ly - 3.5/zoom).toFixed(1)}" r="${(4/zoom).toFixed(2)}" fill="${item.color}" />`;
-        out += `<text x="${(lx + 7/zoom).toFixed(1)}" y="${ly.toFixed(1)}" fill="#52606d" font-size="${(11/zoom).toFixed(1)}">${item.label}</text>`;
-        lx += (item.label.length * 6.8 + 24) / zoom;
+        { label: "Budget", color: "#4caf50" },
+        { label: "Mid", color: "#eab308" },
+        { label: "Pricey", color: "#ea580c" },
+        { label: "Most Expensive", color: "#dc2626" },
+        { label: "N/A", color: "#94a3b8" },
+      ];
+      legendItems.forEach(item => {
+        out += `<circle cx="${lx.toFixed(1)}" cy="${(ly - 3.5/zoom).toFixed(1)}" r="${(4.2/zoom).toFixed(2)}" fill="${item.color}" />`;
+        out += `<text x="${(lx + 7.5/zoom).toFixed(1)}" y="${ly.toFixed(1)}" fill="#334e68" font-size="${(10.5/zoom).toFixed(1)}" font-weight="600">${item.label}</text>`;
+        lx += (item.label.length * 5.9 + 24) / zoom;
       });
 
       svg.innerHTML = out;
