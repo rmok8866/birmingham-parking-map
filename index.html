@@ -14,7 +14,7 @@
       color: #1b365d;
     }
     .container {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       background: #ffffff;
       border: 1px solid #d0d7de;
@@ -30,7 +30,7 @@
       gap: 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid #d0d7de;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     h1 { margin: 0; font-size: 18px; color: #1b365d; }
     .subtitle {
@@ -76,7 +76,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
       font-size: 13px;
     }
     select {
@@ -86,19 +87,21 @@
       background: #fff;
       color: #1b365d;
       font-size: 13px;
+      max-width: 260px;
     }
     .btn-group {
       display: inline-flex;
       border: 1px solid #cbd2d9;
       border-radius: 6px;
       overflow: hidden;
+      margin-left: auto;
     }
     .btn-group button {
       border: none;
       background: #fff;
       color: #1b365d;
-      padding: 6px 11px;
-      font-size: 13px;
+      padding: 6px 10px;
+      font-size: 12.5px;
       cursor: pointer;
       border-right: 1px solid #e4e7eb;
     }
@@ -129,13 +132,12 @@
       pointer-events: none;
       display: none;
       z-index: 20;
-      min-width: 240px;
-      max-width: 290px;
+      width: 340px;
       background: #ffffff;
       border: 1.5px solid #1b365d;
       border-radius: 8px;
-      padding: 9px 11px;
-      box-shadow: 0 8px 20px rgba(27, 54, 93, 0.18);
+      padding: 10px 12px;
+      box-shadow: 0 8px 22px rgba(27, 54, 93, 0.2);
       font-size: 12px;
       line-height: 1.35;
     }
@@ -144,21 +146,22 @@
     .tt-sub { color: #52606d; font-size: 11.5px; margin-bottom: 6px; }
     .tt-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
       background: #f4f7fa;
       border-radius: 6px;
-      padding: 5px;
+      padding: 5px 4px;
       text-align: center;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
-    .tt-cell-lbl { font-size: 10.5px; color: #616e7c; }
-    .tt-cell-val { font-size: 12px; font-weight: 700; color: #1b365d; }
-    .tt-cell-active { background: #e6f4ea; border-radius: 4px; }
-    .tt-cell-active .tt-cell-val { color: #137333; }
+    .tt-cell-lbl { font-size: 10px; color: #616e7c; }
+    .tt-cell-val { font-size: 11px; font-weight: 700; color: #1b365d; }
+    .tt-cell-active { background: #137333; border-radius: 4px; padding: 2px 0; }
+    .tt-cell-active .tt-cell-lbl { color: #e6f4ea; }
+    .tt-cell-active .tt-cell-val { color: #ffffff; }
     .tt-caz { font-size: 11px; color: #52606d; }
     .info-bar {
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 12px 14px;
       border: 1px solid #d0d7de;
       border-radius: 8px;
@@ -172,7 +175,7 @@
     }
     .info-name { font-weight: 700; color: #1b365d; }
     .info-sub { color: #52606d; margin-left: 6px; }
-    .info-meta { color: #334e68; margin-top: 4px; font-size: 12.5px; }
+    .info-meta { color: #334e68; margin-top: 4px; font-size: 12px; }
     .map-link {
       display: none;
       padding: 7px 12px;
@@ -199,22 +202,29 @@
           <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1BY__gPTsghXcSOk6-X6hdMPqMn2dMKKcrI_aGs5H3kQ/edit?gid=2146858056#gid=2146858056" target="_blank" rel="noopener noreferrer">Edit Google Sheet ↗</a>
         </div>
       </div>
-      <div class="controls">
-        <select id="areaFilter" aria-label="Filter by Area">
-          <option value="ALL">All Areas (33)</option>
-          <option value="New Street Station">New Street Station (6)</option>
-          <option value="Chinatown / Southside">Chinatown / Southside (7)</option>
-          <option value="Eastside / Digbeth">Eastside / Digbeth (4)</option>
-          <option value="Snow Hill / Colmore">Snow Hill / Colmore (6)</option>
-          <option value="Jewellery Quarter">Jewellery Quarter (4)</option>
-          <option value="Westside / Five Ways">Westside / Five Ways (6)</option>
-        </select>
-        <div id="durButtons" class="btn-group">
-          <button data-dur="h1" class="active">1h</button>
-          <button data-dur="h2">2h</button>
-          <button data-dur="h4">4h</button>
-          <button data-dur="h24">24h</button>
-        </div>
+    </div>
+
+    <div class="controls">
+      <select id="areaFilter" aria-label="Filter by Area">
+        <option value="ALL">All Areas (33)</option>
+        <option value="New Street Station">New Street Station (6)</option>
+        <option value="Chinatown / Southside">Chinatown / Southside (7)</option>
+        <option value="Eastside / Digbeth">Eastside / Digbeth (4)</option>
+        <option value="Snow Hill / Colmore">Snow Hill / Colmore (6)</option>
+        <option value="Jewellery Quarter">Jewellery Quarter (4)</option>
+        <option value="Westside / Five Ways">Westside / Five Ways (6)</option>
+      </select>
+      <select id="parkSelect" aria-label="Jump to Car Park">
+        <option value="">Jump to Car Park…</option>
+      </select>
+      <div id="durButtons" class="btn-group">
+        <button data-dur="h1" class="active">1h</button>
+        <button data-dur="h2">2h</button>
+        <button data-dur="h3">3h</button>
+        <button data-dur="h4">4h</button>
+        <button data-dur="h5">5h</button>
+        <button data-dur="h6">6h</button>
+        <button data-dur="h24">24h</button>
       </div>
     </div>
 
@@ -226,11 +236,11 @@
     <div class="info-bar">
       <div>
         <div>
-          <span id="infoName" class="info-name">Point to any numbered car park pin to pop up its prices</span>
+          <span id="infoName" class="info-name">Point to any numbered pin or pick from the dropdowns above</span>
           <span id="infoArea" class="info-sub"></span>
         </div>
         <div id="infoMeta" class="info-meta">
-          Prices sync automatically from your Google Sheet. Click any pin for Google Maps directions. Dashed amber ring = CAZ (A4540, £8/day).
+          Popup automatically follows your Area, Car Park, and Duration (1h–6h, 24h) selection. Dashed amber ring = CAZ (A4540, £8/day).
         </div>
       </div>
       <a id="infoLink" href="#" target="_blank" rel="noopener noreferrer" class="map-link">Open in Google Maps ↗</a>
@@ -250,46 +260,53 @@
     };
 
     const PARKS = [
-      { id: 1, sheetName: "APCOA Birmingham New Street (Short Stay)", name: "APCOA New St (Short Stay)", area: "New Street Station", lat: 52.4772, lng: -1.8999, dist: 0.05, walk: "1 min", h1: 3.4, h2: 6.2, h4: 12.0, h24: null, caz: "Inside (£8/day)", q: "Birmingham New Street Station Short Stay Car Park Queens Drive B2 4ND" },
-      { id: 2, sheetName: "Grand Central Car Park (Commuter Scheme)", name: "Grand Central (Commuter)", area: "New Street Station", lat: 52.4766, lng: -1.8992, dist: 0.05, walk: "1–2 mins", h1: null, h2: null, h4: null, h24: 5.9, caz: "Inside (£8/day)", q: "Grand Central Car Park Hill Street Birmingham B5 4DQ" },
-      { id: 3, sheetName: "Navigation Street Car Park", name: "Navigation Street", area: "New Street Station", lat: 52.4776, lng: -1.9016, dist: 0.10, walk: "2 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Navigation Street Car Park Birmingham B2 4BT" },
-      { id: 4, sheetName: "Bullring Centre Car Park", name: "Bullring Centre", area: "New Street Station", lat: 52.4776, lng: -1.8944, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Bullring Centre Car Park Birmingham B5 4BU" },
-      { id: 5, sheetName: "Town Hall Multi-Storey Car Park", name: "Town Hall MSCP", area: "New Street Station", lat: 52.4793, lng: -1.9034, dist: 0.25, walk: "4–5 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Town Hall Multi-Storey Car Park Brunel Street Birmingham B1 1TA" },
-      { id: 6, sheetName: "NCP Birmingham High Street", name: "NCP High Street", area: "New Street Station", lat: 52.4810, lng: -1.8926, dist: 0.35, walk: "6–8 mins", h1: 2.0, h2: 3.5, h4: 6.5, h24: 15.0, caz: "Inside (£8/day)", q: "NCP Car Park Birmingham High Street B4 7LN" },
+      { id: 1, sheetName: "APCOA Birmingham New Street (Short Stay)", name: "APCOA New St (Short Stay)", area: "New Street Station", lat: 52.4772, lng: -1.8999, dist: 0.05, walk: "1 min", h1: 3.4, h2: 6.2, h3: 9.0, h4: 12.0, h5: null, h6: null, h24: null, caz: "Inside (£8/day)", q: "Birmingham New Street Station Short Stay Car Park Queens Drive B2 4ND" },
+      { id: 2, sheetName: "Grand Central Car Park (Commuter Scheme)", name: "Grand Central (Commuter)", area: "New Street Station", lat: 52.4766, lng: -1.8992, dist: 0.05, walk: "1–2 mins", h1: null, h2: null, h3: null, h4: null, h5: null, h6: null, h24: 5.9, caz: "Inside (£8/day)", q: "Grand Central Car Park Hill Street Birmingham B5 4DQ" },
+      { id: 3, sheetName: "Navigation Street Car Park", name: "Navigation Street", area: "New Street Station", lat: 52.4776, lng: -1.9016, dist: 0.10, walk: "2 mins", h1: 5.1, h2: 5.1, h3: 7.7, h4: 7.7, h5: 12.0, h6: 12.0, h24: 23.0, caz: "Inside (£8/day)", q: "Navigation Street Car Park Birmingham B2 4BT" },
+      { id: 4, sheetName: "Bullring Centre Car Park", name: "Bullring Centre", area: "New Street Station", lat: 52.4776, lng: -1.8944, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h3: 9.0, h4: 11.5, h5: null, h6: null, h24: 20.0, caz: "Inside (£8/day)", q: "Bullring Centre Car Park Birmingham B5 4BU" },
+      { id: 5, sheetName: "Town Hall Multi-Storey Car Park", name: "Town Hall MSCP", area: "New Street Station", lat: 52.4793, lng: -1.9034, dist: 0.25, walk: "4–5 mins", h1: 5.1, h2: 5.1, h3: 7.7, h4: 7.7, h5: 12.0, h6: 12.0, h24: 23.0, caz: "Inside (£8/day)", q: "Town Hall Multi-Storey Car Park Brunel Street Birmingham B1 1TA" },
+      { id: 6, sheetName: "NCP Birmingham High Street", name: "NCP High Street", area: "New Street Station", lat: 52.4810, lng: -1.8926, dist: 0.35, walk: "6–8 mins", h1: 2.0, h2: 3.5, h3: 5.0, h4: 6.5, h5: 8.0, h6: 9.5, h24: 15.0, caz: "Inside (£8/day)", q: "NCP Car Park Birmingham High Street B4 7LN" },
 
-      { id: 7, sheetName: "Dudley Street Car Park | ANPR", name: "Dudley Street | ANPR", area: "Chinatown / Southside", lat: 52.4761, lng: -1.8976, dist: 0.15, walk: "2–3 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Dudley Street Car Park ANPR Birmingham B5 4EG" },
-      { id: 8, sheetName: "Edgbaston Street Car Park (Bullring)", name: "Edgbaston Street (Bullring)", area: "Chinatown / Southside", lat: 52.4759, lng: -1.8958, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Edgbaston Street Car Park Birmingham B5 4RQ" },
-      { id: 9, sheetName: "Horsefair Car Park (Apex Parking)", name: "Horsefair (Apex)", area: "Chinatown / Southside", lat: 52.4747, lng: -1.9008, dist: 0.25, walk: "4–5 mins", h1: 1.0, h2: 2.5, h4: null, h24: null, caz: "Inside (£8/day)", q: "Horsefair Car Park Birmingham B1 1DW" },
-      { id: 10, sheetName: "Chinatown Multi-Storey (Wrottesley St)", name: "Chinatown MSCP (Wrottesley St)", area: "Chinatown / Southside", lat: 52.4752, lng: -1.8984, dist: 0.25, walk: "4–5 mins", h1: 3.5, h2: 7.0, h4: 10.5, h24: 24.0, caz: "Inside (£8/day)", q: "China Town Car Park Wrottesley Street Birmingham B5 4RT" },
-      { id: 11, sheetName: "Hurst St & Thorp St On-Street (Discounted Zone)", name: "Hurst St & Thorp St Bays", area: "Chinatown / Southside", lat: 52.4749, lng: -1.8969, dist: 0.25, walk: "4–5 mins", h1: 3.1, h2: 4.6, h4: 9.0, h24: null, caz: "Inside (£8/day)", q: "Hurst Street Chinatown Birmingham B5 4TD" },
-      { id: 12, sheetName: "The Arcadian Car Park", name: "The Arcadian", area: "Chinatown / Southside", lat: 52.4742, lng: -1.8955, dist: 0.30, walk: "5–6 mins", h1: 3.5, h2: 7.0, h4: 9.0, h24: 22.0, caz: "Inside (£8/day)", q: "The Arcadian Car Park Bromsgrove Street Birmingham B5 4TD" },
-      { id: 13, sheetName: "Bromsgrove Street Surface Car Park", name: "Bromsgrove St Surface", area: "Chinatown / Southside", lat: 52.4733, lng: -1.8946, dist: 0.35, walk: "6 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Bromsgrove Street Car Park Birmingham B5 6RG" },
+      { id: 7, sheetName: "Dudley Street Car Park | ANPR", name: "Dudley Street | ANPR", area: "Chinatown / Southside", lat: 52.4761, lng: -1.8976, dist: 0.15, walk: "2–3 mins", h1: 5.1, h2: 5.1, h3: 7.7, h4: 7.7, h5: 12.0, h6: 12.0, h24: 23.0, caz: "Inside (£8/day)", q: "Dudley Street Car Park ANPR Birmingham B5 4EG" },
+      { id: 8, sheetName: "Edgbaston Street Car Park (Bullring)", name: "Edgbaston Street (Bullring)", area: "Chinatown / Southside", lat: 52.4759, lng: -1.8958, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h3: 9.0, h4: 11.5, h5: null, h6: null, h24: 20.0, caz: "Inside (£8/day)", q: "Edgbaston Street Car Park Birmingham B5 4RQ" },
+      { id: 9, sheetName: "Horsefair Car Park (Apex Parking)", name: "Horsefair (Apex)", area: "Chinatown / Southside", lat: 52.4747, lng: -1.9008, dist: 0.25, walk: "4–5 mins", h1: 1.0, h2: 2.5, h3: null, h4: null, h5: null, h6: null, h24: null, caz: "Inside (£8/day)", q: "Horsefair Car Park Birmingham B1 1DW" },
+      { id: 10, sheetName: "Chinatown Multi-Storey (Wrottesley St)", name: "Chinatown MSCP (Wrottesley St)", area: "Chinatown / Southside", lat: 52.4752, lng: -1.8984, dist: 0.25, walk: "4–5 mins", h1: 3.5, h2: 7.0, h3: 9.0, h4: 10.5, h5: 14.0, h6: 14.0, h24: 24.0, caz: "Inside (£8/day)", q: "China Town Car Park Wrottesley Street Birmingham B5 4RT" },
+      { id: 11, sheetName: "Hurst St & Thorp St On-Street (Discounted Zone)", name: "Hurst St & Thorp St Bays", area: "Chinatown / Southside", lat: 52.4749, lng: -1.8969, dist: 0.25, walk: "4–5 mins", h1: 3.1, h2: 4.6, h3: 7.5, h4: 9.0, h5: null, h6: null, h24: null, caz: "Inside (£8/day)", q: "Hurst Street Chinatown Birmingham B5 4TD" },
+      { id: 12, sheetName: "The Arcadian Car Park", name: "The Arcadian", area: "Chinatown / Southside", lat: 52.4742, lng: -1.8955, dist: 0.30, walk: "5–6 mins", h1: 3.5, h2: 7.0, h3: 7.0, h4: 9.0, h5: 9.0, h6: 12.5, h24: 22.0, caz: "Inside (£8/day)", q: "The Arcadian Car Park Bromsgrove Street Birmingham B5 4TD" },
+      { id: 13, sheetName: "Bromsgrove Street Surface Car Park", name: "Bromsgrove St Surface", area: "Chinatown / Southside", lat: 52.4733, lng: -1.8946, dist: 0.35, walk: "6 mins", h1: 2.0, h2: 3.2, h3: 5.0, h4: 6.2, h5: null, h6: null, h24: null, caz: "Inside (£8/day)", q: "Bromsgrove Street Car Park Birmingham B5 6RG" },
 
-      { id: 14, sheetName: "Moor Street Car Park (Bullring / Selfridges)", name: "Moor Street (Bullring)", area: "Eastside / Digbeth", lat: 52.4787, lng: -1.8915, dist: 0.35, walk: "6–7 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Moor Street Car Park Bullring Birmingham B5 4BU" },
-      { id: 15, sheetName: "Millennium Point Multi-Storey Car Park", name: "Millennium Point MSCP", area: "Eastside / Digbeth", lat: 52.4828, lng: -1.8855, dist: 0.70, walk: "14 mins", h1: 4.0, h2: 4.0, h4: 6.8, h24: 13.9, caz: "Inside (£8/day)", q: "Millennium Point Car Park Howe Street Birmingham B4 7AP" },
-      { id: 16, sheetName: "Digbeth & Irish Quarter On-Street Bays", name: "Digbeth / Bradford St Bays", area: "Eastside / Digbeth", lat: 52.4735, lng: -1.8875, dist: 0.75, walk: "12–17 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Bradford Street Digbeth Birmingham B5 6ET" },
-      { id: 17, sheetName: "Digbeth / Custard Factory Surface Car Parks", name: "Digbeth / Custard Factory Lots", area: "Eastside / Digbeth", lat: 52.4750, lng: -1.8828, dist: 0.90, walk: "15–18 mins", h1: 1.5, h2: 3.0, h4: 6.0, h24: 8.0, caz: "Inside (£8/day)", q: "Trinity Street Car Park Digbeth Birmingham B9 4AG" },
+      { id: 14, sheetName: "Moor Street Car Park (Bullring / Selfridges)", name: "Moor Street (Bullring)", area: "Eastside / Digbeth", lat: 52.4787, lng: -1.8915, dist: 0.35, walk: "6–7 mins", h1: 4.0, h2: 6.5, h3: 9.0, h4: 11.5, h5: null, h6: null, h24: 20.0, caz: "Inside (£8/day)", q: "Moor Street Car Park Bullring Birmingham B5 4BU" },
+      { id: 15, sheetName: "Millennium Point Multi-Storey Car Park", name: "Millennium Point MSCP", area: "Eastside / Digbeth", lat: 52.4828, lng: -1.8855, dist: 0.70, walk: "14 mins", h1: 4.0, h2: 4.0, h3: 6.8, h4: 6.8, h5: 7.9, h6: 7.9, h24: 13.9, caz: "Inside (£8/day)", q: "Millennium Point Car Park Howe Street Birmingham B4 7AP" },
+      { id: 16, sheetName: "Digbeth & Irish Quarter On-Street Bays", name: "Digbeth / Bradford St Bays", area: "Eastside / Digbeth", lat: 52.4735, lng: -1.8875, dist: 0.75, walk: "12–17 mins", h1: 2.0, h2: 3.2, h3: 5.0, h4: 6.2, h5: null, h6: null, h24: null, caz: "Inside (£8/day)", q: "Bradford Street Digbeth Birmingham B5 6ET" },
+      { id: 17, sheetName: "Digbeth / Custard Factory Surface Car Parks", name: "Digbeth / Custard Factory Lots", area: "Eastside / Digbeth", lat: 52.4750, lng: -1.8828, dist: 0.90, walk: "15–18 mins", h1: 1.5, h2: 3.0, h3: 4.5, h4: 6.0, h5: 6.0, h6: 6.0, h24: 8.0, caz: "Inside (£8/day)", q: "Trinity Street Car Park Digbeth Birmingham B9 4AG" },
 
-      { id: 18, sheetName: "Snow Hill Station Car Park (Livery St)", name: "Snow Hill Station (Livery St)", area: "Snow Hill / Colmore", lat: 52.4832, lng: -1.8995, dist: 0.45, walk: "9 mins", h1: 4.1, h2: 4.1, h4: 6.2, h24: 16.3, caz: "Inside (£8/day)", q: "Birmingham Snow Hill Station Car Park Livery Street B3 2BJ" },
-      { id: 19, sheetName: "Snow Hill Multi-Storey Car Park", name: "Snow Hill Council MSCP", area: "Snow Hill / Colmore", lat: 52.4841, lng: -1.8975, dist: 0.50, walk: "10 mins", h1: 6.0, h2: 6.0, h4: 9.1, h24: 23.0, caz: "Inside (£8/day)", q: "Snow Hill Multi Storey Car Park Birmingham B3 3RJ" },
-      { id: 20, sheetName: "Lionel Street Car Park", name: "Lionel Street", area: "Snow Hill / Colmore", lat: 52.4836, lng: -1.9038, dist: 0.55, walk: "11 mins", h1: 5.0, h2: 5.0, h4: 9.2, h24: 17.5, caz: "Inside (£8/day)", q: "Lionel Street Car Park Birmingham B3 1DG" },
-      { id: 21, sheetName: "Great Charles Street Car Park", name: "Great Charles Street", area: "Snow Hill / Colmore", lat: 52.4822, lng: -1.9045, dist: 0.55, walk: "11 mins", h1: 4.2, h2: 4.2, h4: 7.1, h24: 14.0, caz: "Inside (£8/day)", q: "Great Charles Street Car Park Birmingham B3 1NR" },
-      { id: 22, sheetName: "B4 Car Park (Weaman Street)", name: "B4 Car Park (Weaman St)", area: "Snow Hill / Colmore", lat: 52.4852, lng: -1.8958, dist: 0.60, walk: "12 mins", h1: null, h2: null, h4: null, h24: 17.5, caz: "Inside (£8/day)", q: "B4 Car Park Weaman Street Birmingham B4 6DG" },
-      { id: 23, sheetName: "Royal Angus Car Park (Apex Parking)", name: "Royal Angus (Apex)", area: "Snow Hill / Colmore", lat: 52.4856, lng: -1.8940, dist: 0.65, walk: "13 mins", h1: 5.0, h2: null, h4: null, h24: null, caz: "Inside (£8/day)", q: "Royal Angus Car Park Whittall Street Birmingham B4 6DH" },
+      { id: 18, sheetName: "Snow Hill Station Car Park (Livery St)", name: "Snow Hill Station (Livery St)", area: "Snow Hill / Colmore", lat: 52.4832, lng: -1.8995, dist: 0.45, walk: "9 mins", h1: 4.1, h2: 4.1, h3: 6.2, h4: 6.2, h5: null, h6: null, h24: 16.3, caz: "Inside (£8/day)", q: "Birmingham Snow Hill Station Car Park Livery Street B3 2BJ" },
+      { id: 19, sheetName: "Snow Hill Multi-Storey Car Park", name: "Snow Hill Council MSCP", area: "Snow Hill / Colmore", lat: 52.4841, lng: -1.8975, dist: 0.50, walk: "10 mins", h1: 6.0, h2: 6.0, h3: 9.1, h4: 9.1, h5: 14.3, h6: 14.3, h24: 23.0, caz: "Inside (£8/day)", q: "Snow Hill Multi Storey Car Park Birmingham B3 3RJ" },
+      { id: 20, sheetName: "Lionel Street Car Park", name: "Lionel Street", area: "Snow Hill / Colmore", lat: 52.4836, lng: -1.9038, dist: 0.55, walk: "11 mins", h1: 5.0, h2: 5.0, h3: 9.2, h4: 9.2, h5: null, h6: null, h24: 17.5, caz: "Inside (£8/day)", q: "Lionel Street Car Park Birmingham B3 1DG" },
+      { id: 21, sheetName: "Great Charles Street Car Park", name: "Great Charles Street", area: "Snow Hill / Colmore", lat: 52.4822, lng: -1.9045, dist: 0.55, walk: "11 mins", h1: 4.2, h2: 4.2, h3: 7.1, h4: 7.1, h5: 9.0, h6: 9.0, h24: 14.0, caz: "Inside (£8/day)", q: "Great Charles Street Car Park Birmingham B3 1NR" },
+      { id: 22, sheetName: "B4 Car Park (Weaman Street)", name: "B4 Car Park (Weaman St)", area: "Snow Hill / Colmore", lat: 52.4852, lng: -1.8958, dist: 0.60, walk: "12 mins", h1: null, h2: null, h3: null, h4: null, h5: null, h6: null, h24: 17.5, caz: "Inside (£8/day)", q: "B4 Car Park Weaman Street Birmingham B4 6DG" },
+      { id: 23, sheetName: "Royal Angus Car Park (Apex Parking)", name: "Royal Angus (Apex)", area: "Snow Hill / Colmore", lat: 52.4856, lng: -1.8940, dist: 0.65, walk: "13 mins", h1: 5.0, h2: null, h3: null, h4: null, h5: null, h6: null, h24: null, caz: "Inside (£8/day)", q: "Royal Angus Car Park Whittall Street Birmingham B4 6DH" },
 
-      { id: 24, sheetName: "Ludgate Hill Car Park", name: "Ludgate Hill", area: "Jewellery Quarter", lat: 52.4846, lng: -1.9032, dist: 0.65, walk: "13 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Ludgate Hill Car Park Birmingham B3 1DW" },
-      { id: 25, sheetName: "Q-Park Newhall Street", name: "Q-Park Newhall Street", area: "Jewellery Quarter", lat: 52.4832, lng: -1.9064, dist: 0.65, walk: "13 mins", h1: null, h2: null, h4: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Newhall Street Birmingham B3 1SW" },
-      { id: 26, sheetName: "Jewellery Quarter Multi-Storey (Vyse St)", name: "Jewellery Quarter MSCP (Vyse St)", area: "Jewellery Quarter", lat: 52.4888, lng: -1.9125, dist: 1.00, walk: "18–20 mins", h1: 2.7, h2: 2.7, h4: 3.8, h24: null, caz: "Edge / Check CAZ", q: "Jewellery Quarter Multi Storey Car Park Vyse Street Birmingham B18 6LP" },
-      { id: 27, sheetName: "Jewellery Quarter On-Street (Outer Zone)", name: "JQ Outer Zone On-Street", area: "Jewellery Quarter", lat: 52.4902, lng: -1.9105, dist: 1.00, walk: "18–22 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Outside CAZ (N/W)", q: "Vyse Street Jewellery Quarter Birmingham B18 6HA" },
+      { id: 24, sheetName: "Ludgate Hill Car Park", name: "Ludgate Hill", area: "Jewellery Quarter", lat: 52.4846, lng: -1.9032, dist: 0.65, walk: "13 mins", h1: 2.0, h2: 3.2, h3: 5.0, h4: 6.2, h5: null, h6: null, h24: null, caz: "Inside (£8/day)", q: "Ludgate Hill Car Park Birmingham B3 1DW" },
+      { id: 25, sheetName: "Q-Park Newhall Street", name: "Q-Park Newhall Street", area: "Jewellery Quarter", lat: 52.4832, lng: -1.9064, dist: 0.65, walk: "13 mins", h1: null, h2: null, h3: null, h4: null, h5: null, h6: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Newhall Street Birmingham B3 1SW" },
+      { id: 26, sheetName: "Jewellery Quarter Multi-Storey (Vyse St)", name: "Jewellery Quarter MSCP (Vyse St)", area: "Jewellery Quarter", lat: 52.4888, lng: -1.9125, dist: 1.00, walk: "18–20 mins", h1: 2.7, h2: 2.7, h3: 3.8, h4: 3.8, h5: null, h6: null, h24: null, caz: "Edge / Check CAZ", q: "Jewellery Quarter Multi Storey Car Park Vyse Street Birmingham B18 6LP" },
+      { id: 27, sheetName: "Jewellery Quarter On-Street (Outer Zone)", name: "JQ Outer Zone On-Street", area: "Jewellery Quarter", lat: 52.4902, lng: -1.9105, dist: 1.00, walk: "18–22 mins", h1: 2.0, h2: 3.2, h3: 5.0, h4: 6.2, h5: null, h6: null, h24: null, caz: "Outside CAZ (N/W)", q: "Vyse Street Jewellery Quarter Birmingham B18 6HA" },
 
-      { id: 28, sheetName: "Q-Park Mailbox", name: "Q-Park Mailbox", area: "Westside / Five Ways", lat: 52.4758, lng: -1.9068, dist: 0.40, walk: "8–10 mins", h1: 3.3, h2: 6.6, h4: 13.2, h24: 26.0, caz: "Inside (£8/day)", q: "Q-Park Mailbox Royal Mail Street Birmingham B1 1XL" },
-      { id: 29, sheetName: "Granville Street Car Park", name: "Granville Street", area: "Westside / Five Ways", lat: 52.4750, lng: -1.9105, dist: 0.55, walk: "11 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Granville Street Car Park Birmingham B1 1JX" },
-      { id: 30, sheetName: "Q-Park Brindleyplace", name: "Q-Park Brindleyplace", area: "Westside / Five Ways", lat: 52.4782, lng: -1.9145, dist: 0.70, walk: "14 mins", h1: null, h2: null, h4: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Brindleyplace Brunswick Street Birmingham B1 2JF" },
-      { id: 31, sheetName: "Utilita Arena Birmingham (North / South / West)", name: "Utilita Arena Birmingham", area: "Westside / Five Ways", lat: 52.4796, lng: -1.9165, dist: 0.75, walk: "15 mins", h1: null, h2: null, h4: null, h24: 18.0, caz: "Inside (£8/day)", q: "Utilita Arena Birmingham Car Park King Edwards Road B1 2AA" },
-      { id: 32, sheetName: "Broadway Plaza (Britannia Parking)", name: "Broadway Plaza (Britannia)", area: "Westside / Five Ways", lat: 52.4730, lng: -1.9205, dist: 1.00, walk: "18–20 mins", h1: 1.5, h2: 2.5, h4: 4.0, h24: 12.0, caz: "Outside CAZ", q: "Broadway Plaza Car Park 220 Ladywood Middleway Birmingham B16 8LP" },
-      { id: 33, sheetName: "Five Ways / Five Ways Metro Car Parks", name: "Five Ways / Five Ways Metro", area: "Westside / Five Ways", lat: 52.4718, lng: -1.9180, dist: 1.05, walk: "18–20 mins", h1: 3.0, h2: null, h4: null, h24: null, caz: "Edge / A4540", q: "Five Ways Car Park Ruston Street Birmingham B16 8BB" },
+      { id: 28, sheetName: "Q-Park Mailbox", name: "Q-Park Mailbox", area: "Westside / Five Ways", lat: 52.4758, lng: -1.9068, dist: 0.40, walk: "8–10 mins", h1: 3.3, h2: 6.6, h3: 9.9, h4: 13.2, h5: 16.5, h6: 19.8, h24: 26.0, caz: "Inside (£8/day)", q: "Q-Park Mailbox Royal Mail Street Birmingham B1 1XL" },
+      { id: 29, sheetName: "Granville Street Car Park", name: "Granville Street", area: "Westside / Five Ways", lat: 52.4750, lng: -1.9105, dist: 0.55, walk: "11 mins", h1: 2.0, h2: 3.2, h3: 5.0, h4: 6.2, h5: null, h6: null, h24: null, caz: "Inside (£8/day)", q: "Granville Street Car Park Birmingham B1 1JX" },
+      { id: 30, sheetName: "Q-Park Brindleyplace", name: "Q-Park Brindleyplace", area: "Westside / Five Ways", lat: 52.4782, lng: -1.9145, dist: 0.70, walk: "14 mins", h1: null, h2: null, h3: null, h4: null, h5: null, h6: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Brindleyplace Brunswick Street Birmingham B1 2JF" },
+      { id: 31, sheetName: "Utilita Arena Birmingham (North / South / West)", name: "Utilita Arena Birmingham", area: "Westside / Five Ways", lat: 52.4796, lng: -1.9165, dist: 0.75, walk: "15 mins", h1: null, h2: null, h3: null, h4: null, h5: null, h6: null, h24: 18.0, caz: "Inside (£8/day)", q: "Utilita Arena Birmingham Car Park King Edwards Road B1 2AA" },
+      { id: 32, sheetName: "Broadway Plaza (Britannia Parking)", name: "Broadway Plaza (Britannia)", area: "Westside / Five Ways", lat: 52.4730, lng: -1.9205, dist: 1.00, walk: "18–20 mins", h1: 1.5, h2: 2.5, h3: 3.0, h4: 4.0, h5: 5.5, h6: 5.5, h24: 12.0, caz: "Outside CAZ", q: "Broadway Plaza Car Park 220 Ladywood Middleway Birmingham B16 8LP" },
+      { id: 33, sheetName: "Five Ways / Five Ways Metro Car Parks", name: "Five Ways / Five Ways Metro", area: "Westside / Five Ways", lat: 52.4718, lng: -1.9180, dist: 1.05, walk: "18–20 mins", h1: 3.0, h2: null, h3: null, h4: null, h5: null, h6: null, h24: null, caz: "Edge / A4540", q: "Five Ways Car Park Ruston Street Birmingham B16 8BB" },
     ];
 
+    const DURS = [
+      { key: "h1", lbl: "1h" }, { key: "h2", lbl: "2h" }, { key: "h3", lbl: "3h" },
+      { key: "h4", lbl: "4h" }, { key: "h5", lbl: "5h" }, { key: "h6", lbl: "6h" },
+      { key: "h24", lbl: "24h" },
+    ];
+
+    const VB_W = 880, VB_H = 450;
     const CX = 460, CY = 250;
     const MILES_PER_DEG_LAT = 69.0;
     const MILES_PER_DEG_LNG = 69.0 * Math.cos((CENTER.lat * Math.PI) / 180);
@@ -334,52 +351,8 @@
 
     const syncBadge = document.getElementById("syncBadge");
     const refreshBtn = document.getElementById("refreshBtn");
-
-    async function syncFromSheet() {
-      syncBadge.className = "sync-badge";
-      syncBadge.textContent = "Syncing with Google Sheet…";
-      try {
-        const resp = await fetch(`${SHEET_CSV_URL}&_t=${Date.now()}`, { cache: "no-store" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const csvText = await resp.text();
-        const rows = parseCSV(csvText);
-
-        // Build lookup by normalized car park name
-        const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-        const byName = new Map();
-        PARKS.forEach(p => {
-          byName.set(norm(p.sheetName), p);
-          byName.set(norm(p.name), p);
-        });
-
-        let matched = 0;
-        for (const r of rows) {
-          if (r.length < 13) continue;
-          const p = byName.get(norm(r[1]));
-          if (!p) continue;
-          const d = parseFloat(r[5]);
-          if (Number.isFinite(d)) p.dist = d;
-          if (r[6] && r[6].trim()) p.walk = r[6].trim();
-          p.h1 = parsePrice(r[7]);
-          p.h2 = parsePrice(r[8]);
-          p.h4 = parsePrice(r[10]);
-          p.h24 = parsePrice(r[12]);
-          if (r[13] && r[13].trim()) p.caz = r[13].trim();
-          matched++;
-        }
-
-        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        syncBadge.className = "sync-badge live";
-        syncBadge.textContent = `● Live from Google Sheet (${matched} synced at ${timeStr})`;
-        render();
-        if (selectedIdx !== null) selectPark(selectedIdx);
-      } catch (err) {
-        syncBadge.className = "sync-badge offline";
-        syncBadge.textContent = "Offline snapshot (couldn't reach Google Sheet)";
-      }
-    }
-
-    let currentArea = "ALL", currentDur = "h1", selectedIdx = null;
+    const areaFilter = document.getElementById("areaFilter");
+    const parkSelect = document.getElementById("parkSelect");
     const mapWrap = document.getElementById("mapWrap");
     const svg = document.getElementById("mapSvg");
     const tooltip = document.getElementById("tooltip");
@@ -388,50 +361,167 @@
     const infoMeta = document.getElementById("infoMeta");
     const infoLink = document.getElementById("infoLink");
 
-    function showTooltip(idx, evt) {
-      const p = PARKS[idx];
-      tooltip.innerHTML = `
-        <div class="tt-title">#${p.id} ${p.name}</div>
-        <div class="tt-sub">${p.area} • ${p.dist.toFixed(2)} mi (${p.walk})</div>
-        <div class="tt-grid">
-          <div class="${currentDur === 'h1' ? 'tt-cell-active' : ''}"><div class="tt-cell-lbl">1h</div><div class="tt-cell-val">${fmt(p.h1)}</div></div>
-          <div class="${currentDur === 'h2' ? 'tt-cell-active' : ''}"><div class="tt-cell-lbl">2h</div><div class="tt-cell-val">${fmt(p.h2)}</div></div>
-          <div class="${currentDur === 'h4' ? 'tt-cell-active' : ''}"><div class="tt-cell-lbl">4h</div><div class="tt-cell-val">${fmt(p.h4)}</div></div>
-          <div class="${currentDur === 'h24' ? 'tt-cell-active' : ''}"><div class="tt-cell-lbl">24h</div><div class="tt-cell-val">${fmt(p.h24)}</div></div>
-        </div>
-        <div class="tt-caz">CAZ: <strong>${p.caz}</strong> • Click pin for Google Maps</div>
-      `;
-      tooltip.classList.add("show");
-      positionTooltip(evt);
+    let currentArea = "ALL", currentDur = "h1", selectedIdx = null, pinnedTooltipIdx = null;
+
+    function populateParkDropdown() {
+      const visible = PARKS.map((p, idx) => ({ ...p, idx }))
+        .filter(p => currentArea === "ALL" || p.area === currentArea);
+      parkSelect.innerHTML = `<option value="">Jump to Car Park (${visible.length})…</option>` +
+        visible.map(p => `<option value="${p.idx}">#${p.id} ${p.name}</option>`).join("");
+      if (selectedIdx !== null && visible.some(p => p.idx === selectedIdx)) {
+        parkSelect.value = String(selectedIdx);
+      }
     }
 
-    function positionTooltip(evt) {
-      const rect = mapWrap.getBoundingClientRect();
-      const ttW = tooltip.offsetWidth || 250;
-      const ttH = tooltip.offsetHeight || 110;
-      let left = evt.clientX - rect.left + mapWrap.scrollLeft + 14;
-      let top = evt.clientY - rect.top - ttH - 12;
-      if (left + ttW > mapWrap.scrollLeft + rect.width - 8) {
-        left = evt.clientX - rect.left + mapWrap.scrollLeft - ttW - 14;
+    function buildTooltipHTML(p) {
+      const cells = DURS.map(d => {
+        const active = currentDur === d.key;
+        return `<div class="${active ? 'tt-cell-active' : ''}">
+          <div class="tt-cell-lbl">${d.lbl}</div>
+          <div class="tt-cell-val">${fmt(p[d.key])}</div>
+        </div>`;
+      }).join("");
+      return `
+        <div class="tt-title">#${p.id} ${p.name}</div>
+        <div class="tt-sub">${p.area} • ${p.dist.toFixed(2)} mi (${p.walk})</div>
+        <div class="tt-grid">${cells}</div>
+        <div class="tt-caz">CAZ: <strong>${p.caz}</strong> • Click pin for Google Maps</div>
+      `;
+    }
+
+    function positionTooltipAtSVGPoint(svgX, svgY) {
+      const svgRect = svg.getBoundingClientRect();
+      const wrapRect = mapWrap.getBoundingClientRect();
+      const pxX = (svgX / VB_W) * svgRect.width + (svgRect.left - wrapRect.left) + mapWrap.scrollLeft;
+      const pxY = (svgY / VB_H) * svgRect.height + (svgRect.top - wrapRect.top);
+      const ttW = tooltip.offsetWidth || 340;
+      const ttH = tooltip.offsetHeight || 115;
+      let left = pxX + 16;
+      let top = pxY - ttH - 12;
+      if (left + ttW > mapWrap.scrollLeft + wrapRect.width - 8) {
+        left = pxX - ttW - 16;
       }
       if (top < 8) {
-        top = evt.clientY - rect.top + 16;
+        top = pxY + 18;
       }
       tooltip.style.left = `${Math.max(8, left)}px`;
       tooltip.style.top = `${Math.max(8, top)}px`;
     }
 
-    function hideTooltip() { tooltip.classList.remove("show"); }
-
-    function selectPark(idx) {
-      selectedIdx = idx;
+    function showTooltipForIdx(idx, evt) {
       const p = PARKS[idx];
+      tooltip.innerHTML = buildTooltipHTML(p);
+      tooltip.classList.add("show");
+      if (evt) {
+        const rect = mapWrap.getBoundingClientRect();
+        const ttW = tooltip.offsetWidth || 340;
+        const ttH = tooltip.offsetHeight || 115;
+        let left = evt.clientX - rect.left + mapWrap.scrollLeft + 14;
+        let top = evt.clientY - rect.top - ttH - 12;
+        if (left + ttW > mapWrap.scrollLeft + rect.width - 8) {
+          left = evt.clientX - rect.left + mapWrap.scrollLeft - ttW - 14;
+        }
+        if (top < 8) top = evt.clientY - rect.top + 16;
+        tooltip.style.left = `${Math.max(8, left)}px`;
+        tooltip.style.top = `${Math.max(8, top)}px`;
+      } else {
+        const pt = project(p.lat, p.lng);
+        positionTooltipAtSVGPoint(pt.x, pt.y);
+      }
+    }
+
+    function hideTooltip() {
+      if (pinnedTooltipIdx !== null) {
+        showTooltipForIdx(pinnedTooltipIdx, null);
+      } else {
+        tooltip.classList.remove("show");
+      }
+    }
+
+    function selectPark(idx, pinPopup = true) {
+      selectedIdx = idx;
+      if (pinPopup) pinnedTooltipIdx = idx;
+      const p = PARKS[idx];
+      parkSelect.value = String(idx);
       infoName.textContent = `#${p.id} ${p.name}`;
       infoArea.textContent = `• ${p.area} • ${p.dist.toFixed(2)} mi (${p.walk}) • CAZ: ${p.caz}`;
-      infoMeta.textContent = `1h: ${fmt(p.h1)}   |   2h: ${fmt(p.h2)}   |   4h: ${fmt(p.h4)}   |   24h: ${fmt(p.h24)}`;
+      infoMeta.textContent = DURS.map(d => `${d.lbl}: ${fmt(p[d.key])}`).join("  |  ");
       infoLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q)}`;
       infoLink.classList.add("show");
       render();
+      if (pinPopup) showTooltipForIdx(idx, null);
+    }
+
+    function findCheapestVisibleIdx() {
+      const visible = PARKS.map((p, idx) => ({ ...p, idx }))
+        .filter(p => currentArea === "ALL" || p.area === currentArea);
+      let best = null;
+      for (const p of visible) {
+        const v = p[currentDur];
+        if (v != null && (best === null || v < best[currentDur])) best = p;
+      }
+      return best ? best.idx : (visible[0] ? visible[0].idx : null);
+    }
+
+    async function syncFromSheet() {
+      syncBadge.className = "sync-badge";
+      syncBadge.textContent = "Syncing with Google Sheet…";
+      try {
+        const resp = await fetch(`${SHEET_CSV_URL}&_t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const rows = parseCSV(await resp.text());
+        const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+        // Locate header row dynamically
+        let hdrIdx = rows.findIndex(r => r.some(c => norm(c) === "carpark"));
+        if (hdrIdx < 0) hdrIdx = 3;
+        const hdr = rows[hdrIdx].map(norm);
+        const colOf = (...names) => {
+          for (const n of names) {
+            const i = hdr.indexOf(norm(n));
+            if (i >= 0) return i;
+          }
+          return -1;
+        };
+        const cName = colOf("carpark"), cDist = colOf("distancemi", "distance"), cWalk = colOf("walktonewst", "walk");
+        const c1 = colOf("1hour", "1hr", "1h"), c2 = colOf("2hours", "2hrs", "2h"), c3 = colOf("3hours", "3hrs", "3h");
+        const c4 = colOf("4hours", "4hrs", "4h"), c5 = colOf("5hours", "5hrs", "5h"), c6 = colOf("6hours", "6hrs", "6h");
+        const c24 = colOf("24hoursday", "24hours", "24h"), cCaz = colOf("cleanairzonecaz", "caz");
+
+        const byName = new Map();
+        PARKS.forEach(p => {
+          byName.set(norm(p.sheetName), p);
+          byName.set(norm(p.name), p);
+        });
+
+        let matched = 0;
+        for (let i = hdrIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || cName < 0 || !r[cName]) continue;
+          const p = byName.get(norm(r[cName]));
+          if (!p) continue;
+          if (cDist >= 0) { const d = parseFloat(r[cDist]); if (Number.isFinite(d)) p.dist = d; }
+          if (cWalk >= 0 && r[cWalk] && r[cWalk].trim()) p.walk = r[cWalk].trim();
+          if (c1 >= 0) p.h1 = parsePrice(r[c1]);
+          if (c2 >= 0) p.h2 = parsePrice(r[c2]);
+          if (c3 >= 0) p.h3 = parsePrice(r[c3]);
+          if (c4 >= 0) p.h4 = parsePrice(r[c4]);
+          if (c5 >= 0) p.h5 = parsePrice(r[c5]);
+          if (c6 >= 0) p.h6 = parsePrice(r[c6]);
+          if (c24 >= 0) p.h24 = parsePrice(r[c24]);
+          if (cCaz >= 0 && r[cCaz] && r[cCaz].trim()) p.caz = r[cCaz].trim();
+          matched++;
+        }
+
+        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        syncBadge.className = "sync-badge live";
+        syncBadge.textContent = `● Live from Google Sheet (${matched} synced at ${timeStr})`;
+        render();
+        if (selectedIdx !== null) selectPark(selectedIdx, pinnedTooltipIdx !== null);
+      } catch (err) {
+        syncBadge.className = "sync-badge offline";
+        syncBadge.textContent = "Offline snapshot (couldn't reach Google Sheet)";
+      }
     }
 
     function render() {
@@ -516,26 +606,55 @@
       svg.innerHTML = out;
       svg.querySelectorAll("[data-idx]").forEach(el => {
         const idx = Number(el.getAttribute("data-idx"));
-        el.addEventListener("mouseenter", e => showTooltip(idx, e));
-        el.addEventListener("mousemove", e => positionTooltip(e));
+        el.addEventListener("mouseenter", e => showTooltipForIdx(idx, e));
+        el.addEventListener("mousemove", e => showTooltipForIdx(idx, e));
         el.addEventListener("mouseleave", hideTooltip);
-        el.addEventListener("click", () => selectPark(idx));
+        el.addEventListener("click", e => { e.stopPropagation(); selectPark(idx, true); });
       });
     }
 
-    document.getElementById("areaFilter").addEventListener("change", e => {
-      currentArea = e.target.value;
-      render();
+    svg.addEventListener("click", () => {
+      pinnedTooltipIdx = null;
+      tooltip.classList.remove("show");
     });
+
+    areaFilter.addEventListener("change", e => {
+      currentArea = e.target.value;
+      populateParkDropdown();
+      const bestIdx = findCheapestVisibleIdx();
+      if (bestIdx !== null) selectPark(bestIdx, true);
+      else render();
+    });
+
+    parkSelect.addEventListener("change", e => {
+      if (e.target.value === "") {
+        pinnedTooltipIdx = null;
+        tooltip.classList.remove("show");
+        return;
+      }
+      selectPark(Number(e.target.value), true);
+    });
+
     document.querySelectorAll("#durButtons button").forEach(btn => {
       btn.addEventListener("click", () => {
         currentDur = btn.getAttribute("data-dur");
         document.querySelectorAll("#durButtons button").forEach(b => b.classList.toggle("active", b === btn));
-        render();
+        if (pinnedTooltipIdx !== null) {
+          selectPark(pinnedTooltipIdx, true);
+        } else {
+          const bestIdx = findCheapestVisibleIdx();
+          if (bestIdx !== null) selectPark(bestIdx, true);
+          else render();
+        }
       });
     });
-    refreshBtn.addEventListener("click", syncFromSheet);
 
+    refreshBtn.addEventListener("click", syncFromSheet);
+    window.addEventListener("resize", () => {
+      if (pinnedTooltipIdx !== null) showTooltipForIdx(pinnedTooltipIdx, null);
+    });
+
+    populateParkDropdown();
     render();
     syncFromSheet();
   </script>
