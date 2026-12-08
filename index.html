@@ -8,18 +8,18 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: #f4f7fa;
       color: #1b365d;
     }
     .container {
-      max-width: 1120px;
+      max-width: 1440px;
       margin: 0 auto;
       background: #ffffff;
       border: 1px solid #d0d7de;
       border-radius: 12px;
-      padding: 18px 20px;
+      padding: 16px 20px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.05);
     }
     .header {
@@ -28,9 +28,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px solid #d0d7de;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     h1 { margin: 0; font-size: 18px; color: #1b365d; }
     .subtitle {
@@ -65,19 +65,12 @@
       cursor: pointer;
     }
     .sync-btn:hover { background: #f4f7fa; }
-    .sheet-link {
-      color: #1967d2;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 11.5px;
-    }
-    .sheet-link:hover { text-decoration: underline; }
     .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 13px;
     }
     select {
@@ -94,8 +87,8 @@
       border: 1px solid #cbd2d9;
       border-radius: 6px;
       overflow: hidden;
-      margin-left: auto;
     }
+    .btn-group.right { margin-left: auto; }
     .btn-group button {
       border: none;
       background: #fff;
@@ -114,18 +107,42 @@
     .map-wrap {
       position: relative;
       width: 100%;
-      overflow-x: auto;
+      overflow: hidden;
       border: 1px solid #d0d7de;
       border-radius: 10px;
       background: #fbfcfd;
     }
+    .zoom-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .zoom-controls button {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #cbd2d9;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.95);
+      color: #1b365d;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .zoom-controls button:hover { background: #e8f0fe; }
+    .zoom-controls button.reset-btn { font-size: 11px; font-weight: 600; }
     svg {
       display: block;
       width: 100%;
-      min-width: 700px;
       height: auto;
       user-select: none;
+      cursor: grab;
     }
+    svg.dragging { cursor: grabbing; }
     .pin { cursor: pointer; }
     .tooltip {
       position: absolute;
@@ -161,7 +178,7 @@
     .tt-cell-active .tt-cell-val { color: #ffffff; }
     .tt-caz { font-size: 11px; color: #52606d; }
     .info-bar {
-      margin-top: 12px;
+      margin-top: 10px;
       padding: 12px 14px;
       border: 1px solid #d0d7de;
       border-radius: 8px;
@@ -199,6 +216,7 @@
         <div class="subtitle">
           <span id="syncBadge" class="sync-badge">Syncing with Google Sheet…</span>
           <button id="refreshBtn" class="sync-btn" type="button">↻ Refresh Prices</button>
+          <span style="color:#7b8794;">Scroll or use + / − to zoom in and spread pins apart • Drag to pan</span>
         </div>
       </div>
     </div>
@@ -216,7 +234,7 @@
       <select id="parkSelect" aria-label="Jump to Car Park">
         <option value="">Jump to Car Park…</option>
       </select>
-      <div id="durButtons" class="btn-group">
+      <div id="durButtons" class="btn-group right">
         <button data-dur="h1" class="active">1h</button>
         <button data-dur="h2">2h</button>
         <button data-dur="h3">3h</button>
@@ -228,7 +246,12 @@
     </div>
 
     <div id="mapWrap" class="map-wrap">
-      <svg id="mapSvg" viewBox="0 0 880 450" role="img" aria-label="Interactive parking map near Birmingham New Street Station"></svg>
+      <div class="zoom-controls">
+        <button id="zoomIn" type="button" title="Zoom in">+</button>
+        <button id="zoomOut" type="button" title="Zoom out">−</button>
+        <button id="zoomReset" type="button" class="reset-btn" title="Reset view">1x</button>
+      </div>
+      <svg id="mapSvg" viewBox="0 0 1080 540" role="img" aria-label="Interactive parking map near Birmingham New Street Station"></svg>
       <div id="tooltip" class="tooltip"></div>
     </div>
 
@@ -305,18 +328,37 @@
       { key: "h24", lbl: "24h" },
     ];
 
-    const VB_W = 880, VB_H = 450;
-    const CX = 460, CY = 250;
+    const VB_W = 1080, VB_H = 540;
+    const CX = 560, CY = 300;
     const MILES_PER_DEG_LAT = 69.0;
     const MILES_PER_DEG_LNG = 69.0 * Math.cos((CENTER.lat * Math.PI) / 180);
-    const PX_PER_MILE = 195;
+    const PX_PER_MILE = 235;
 
-    function project(lat, lng) {
+    function projectRaw(lat, lng) {
       return {
         x: CX + (lng - CENTER.lng) * MILES_PER_DEG_LNG * PX_PER_MILE,
         y: CY - (lat - CENTER.lat) * MILES_PER_DEG_LAT * PX_PER_MILE,
       };
     }
+
+    // Zoom & pan state (viewBox transform)
+    let zoom = 1.0;
+    let panX = 0, panY = 0; // viewBox top-left offset
+    let currentArea = "ALL", currentDur = "h1", selectedIdx = null, pinnedTooltipIdx = null;
+    let lastPinCoords = new Map();
+
+    const syncBadge = document.getElementById("syncBadge");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const areaFilter = document.getElementById("areaFilter");
+    const parkSelect = document.getElementById("parkSelect");
+    const mapWrap = document.getElementById("mapWrap");
+    const svg = document.getElementById("mapSvg");
+    const tooltip = document.getElementById("tooltip");
+    const infoName = document.getElementById("infoName");
+    const infoArea = document.getElementById("infoArea");
+    const infoMeta = document.getElementById("infoMeta");
+    const infoLink = document.getElementById("infoLink");
+
     const fmt = v => (v == null ? "—" : `£${v.toFixed(2)}`);
 
     function parsePrice(str) {
@@ -348,19 +390,65 @@
       return rows;
     }
 
-    const syncBadge = document.getElementById("syncBadge");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const areaFilter = document.getElementById("areaFilter");
-    const parkSelect = document.getElementById("parkSelect");
-    const mapWrap = document.getElementById("mapWrap");
-    const svg = document.getElementById("mapSvg");
-    const tooltip = document.getElementById("tooltip");
-    const infoName = document.getElementById("infoName");
-    const infoArea = document.getElementById("infoArea");
-    const infoMeta = document.getElementById("infoMeta");
-    const infoLink = document.getElementById("infoLink");
+    // Scale factor so circles stay crisp & small even on large screens or zoomed in
+    function pinScale() {
+      const svgWidth = svg.getBoundingClientRect().width || VB_W;
+      const screenScale = Math.max(1, svgWidth / 900);
+      return 1 / (zoom * Math.pow(screenScale, 0.55));
+    }
 
-    let currentArea = "ALL", currentDur = "h1", selectedIdx = null, pinnedTooltipIdx = null;
+    // Gentle iterative collision separation so nearby pins never overlap
+    function computePinPositions(visible, minDist) {
+      const pts = visible.map(p => {
+        const raw = projectRaw(p.lat, p.lng);
+        return { idx: p.idx, x: raw.x, y: raw.y };
+      });
+      for (let iter = 0; iter < 14; iter++) {
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            const dx = pts[j].x - pts[i].x;
+            const dy = pts[j].y - pts[i].y;
+            const d = Math.hypot(dx, dy) || 0.01;
+            if (d < minDist) {
+              const push = (minDist - d) * 0.52;
+              const ux = dx / d, uy = dy / d;
+              pts[i].x -= ux * push;
+              pts[i].y -= uy * push;
+              pts[j].x += ux * push;
+              pts[j].y += uy * push;
+            }
+          }
+        }
+      }
+      const map = new Map();
+      pts.forEach(pt => map.set(pt.idx, pt));
+      return map;
+    }
+
+    function applyViewBox() {
+      const vw = VB_W / zoom;
+      const vh = VB_H / zoom;
+      panX = Math.max(-vw * 0.15, Math.min(VB_W - vw * 0.85, panX));
+      panY = Math.max(-vh * 0.15, Math.min(VB_H - vh * 0.85, panY));
+      svg.setAttribute("viewBox", `${panX.toFixed(1)} ${panY.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+      document.getElementById("zoomReset").textContent = `${zoom.toFixed(1).replace(/\.0$/, '')}x`;
+    }
+
+    function zoomAt(factor, clientX, clientY) {
+      const oldZoom = zoom;
+      zoom = Math.max(1, Math.min(4.5, zoom * factor));
+      if (zoom === oldZoom) return;
+      const rect = svg.getBoundingClientRect();
+      const fx = clientX != null ? (clientX - rect.left) / rect.width : 0.5;
+      const fy = clientY != null ? (clientY - rect.top) / rect.height : 0.5;
+      const oldW = VB_W / oldZoom, oldH = VB_H / oldZoom;
+      const newW = VB_W / zoom, newH = VB_H / zoom;
+      panX += (oldW - newW) * fx;
+      panY += (oldH - newH) * fy;
+      if (zoom === 1) { panX = 0; panY = 0; }
+      render();
+      if (pinnedTooltipIdx !== null) showTooltipForIdx(pinnedTooltipIdx, null);
+    }
 
     function populateParkDropdown() {
       const visible = PARKS.map((p, idx) => ({ ...p, idx }))
@@ -391,19 +479,16 @@
     function positionTooltipAtSVGPoint(svgX, svgY) {
       const svgRect = svg.getBoundingClientRect();
       const wrapRect = mapWrap.getBoundingClientRect();
-      const pxX = (svgX / VB_W) * svgRect.width + (svgRect.left - wrapRect.left) + mapWrap.scrollLeft;
-      const pxY = (svgY / VB_H) * svgRect.height + (svgRect.top - wrapRect.top);
+      const vw = VB_W / zoom, vh = VB_H / zoom;
+      const pxX = ((svgX - panX) / vw) * svgRect.width + (svgRect.left - wrapRect.left);
+      const pxY = ((svgY - panY) / vh) * svgRect.height + (svgRect.top - wrapRect.top);
       const ttW = tooltip.offsetWidth || 340;
       const ttH = tooltip.offsetHeight || 115;
-      let left = pxX + 16;
+      let left = pxX + 14;
       let top = pxY - ttH - 12;
-      if (left + ttW > mapWrap.scrollLeft + wrapRect.width - 8) {
-        left = pxX - ttW - 16;
-      }
-      if (top < 8) {
-        top = pxY + 18;
-      }
-      tooltip.style.left = `${Math.max(8, left)}px`;
+      if (left + ttW > wrapRect.width - 8) left = pxX - ttW - 14;
+      if (top < 8) top = pxY + 16;
+      tooltip.style.left = `${Math.max(8, Math.min(wrapRect.width - ttW - 8, left))}px`;
       tooltip.style.top = `${Math.max(8, top)}px`;
     }
 
@@ -415,26 +500,21 @@
         const rect = mapWrap.getBoundingClientRect();
         const ttW = tooltip.offsetWidth || 340;
         const ttH = tooltip.offsetHeight || 115;
-        let left = evt.clientX - rect.left + mapWrap.scrollLeft + 14;
+        let left = evt.clientX - rect.left + 14;
         let top = evt.clientY - rect.top - ttH - 12;
-        if (left + ttW > mapWrap.scrollLeft + rect.width - 8) {
-          left = evt.clientX - rect.left + mapWrap.scrollLeft - ttW - 14;
-        }
+        if (left + ttW > rect.width - 8) left = evt.clientX - rect.left - ttW - 14;
         if (top < 8) top = evt.clientY - rect.top + 16;
         tooltip.style.left = `${Math.max(8, left)}px`;
         tooltip.style.top = `${Math.max(8, top)}px`;
       } else {
-        const pt = project(p.lat, p.lng);
+        const pt = lastPinCoords.get(idx) || projectRaw(p.lat, p.lng);
         positionTooltipAtSVGPoint(pt.x, pt.y);
       }
     }
 
     function hideTooltip() {
-      if (pinnedTooltipIdx !== null) {
-        showTooltipForIdx(pinnedTooltipIdx, null);
-      } else {
-        tooltip.classList.remove("show");
-      }
+      if (pinnedTooltipIdx !== null) showTooltipForIdx(pinnedTooltipIdx, null);
+      else tooltip.classList.remove("show");
     }
 
     function selectPark(idx, pinPopup = true) {
@@ -471,7 +551,6 @@
         const rows = parseCSV(await resp.text());
         const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-        // Locate header row dynamically
         let hdrIdx = rows.findIndex(r => r.some(c => norm(c) === "carpark"));
         if (hdrIdx < 0) hdrIdx = 3;
         const hdr = rows[hdrIdx].map(norm);
@@ -524,10 +603,21 @@
     }
 
     function render() {
+      applyViewBox();
+      const s = pinScale();
+      const baseR = 6.8 * s;
+      const cheapR = 7.6 * s;
+      const selR = 8.4 * s;
+      const fontSz = 7.6 * s;
+      const strokeW = 1.2 * s;
+      const minSpacing = baseR * 2.35;
+
       const visible = PARKS.map((p, idx) => ({ ...p, idx }))
         .filter(p => currentArea === "ALL" || p.area === currentArea);
       const vals = visible.map(p => p[currentDur]).filter(v => v != null);
       const minVal = vals.length ? Math.min(...vals) : null;
+
+      lastPinCoords = computePinPositions(visible, minSpacing);
 
       const cazCoords = [
         [52.4875, -1.9080], [52.4892, -1.8980], [52.4870, -1.8860],
@@ -535,58 +625,59 @@
         [52.4708, -1.9110], [52.4748, -1.9188], [52.4820, -1.9175]
       ];
       const cazPts = cazCoords.map(([la, ln]) => {
-        const pt = project(la, ln);
+        const pt = projectRaw(la, ln);
         return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
       }).join(" ");
 
       let out = "";
       [0.25, 0.5, 1.0].forEach(mi => {
         const rad = mi * PX_PER_MILE;
-        out += `<circle cx="${CX}" cy="${CY}" r="${rad}" fill="none" stroke="#cbd2d9" stroke-width="1" stroke-dasharray="4 4" />`;
-        out += `<text x="${CX + rad + 5}" y="${CY + 4}" fill="#616e7c" font-size="12">${mi} mi</text>`;
+        out += `<circle cx="${CX}" cy="${CY}" r="${rad}" fill="none" stroke="#cbd2d9" stroke-width="${(1/zoom).toFixed(2)}" stroke-dasharray="${(4/zoom).toFixed(1)} ${(4/zoom).toFixed(1)}" />`;
+        out += `<text x="${CX + rad + 5/zoom}" y="${CY + 4/zoom}" fill="#616e7c" font-size="${(11/zoom).toFixed(1)}">${mi} mi</text>`;
       });
 
-      out += `<polygon points="${cazPts}" fill="#f59e0b" fill-opacity="0.07" stroke="#d97706" stroke-width="1.8" stroke-dasharray="7 4" />`;
-      const cazLbl = project(52.4882, -1.8835);
-      out += `<text x="${cazLbl.x}" y="${cazLbl.y}" fill="#b45309" font-size="12" font-weight="700">CAZ Boundary (A4540)</text>`;
+      out += `<polygon points="${cazPts}" fill="#f59e0b" fill-opacity="0.06" stroke="#d97706" stroke-width="${(1.6/zoom).toFixed(2)}" stroke-dasharray="${(7/zoom).toFixed(1)} ${(4/zoom).toFixed(1)}" />`;
+      const cazLbl = projectRaw(52.4882, -1.8835);
+      out += `<text x="${cazLbl.x}" y="${cazLbl.y}" fill="#b45309" font-size="${(11.5/zoom).toFixed(1)}" font-weight="700">CAZ Boundary (A4540)</text>`;
 
       [
         { text: "JEWELLERY QUARTER", lat: 52.4914, lng: -1.9165 },
         { text: "SNOW HILL / COLMORE", lat: 52.4876, lng: -1.8955 },
         { text: "EASTSIDE / DIGBETH", lat: 52.4800, lng: -1.8780 },
         { text: "WESTSIDE / FIVE WAYS", lat: 52.4702, lng: -1.9225 },
-        { text: "CHINATOWN / SOUTHSIDE", lat: 52.4712, lng: -1.8965 },
+        { text: "CHINATOWN / SOUTHSIDE", lat: 52.4710, lng: -1.8965 },
       ].forEach(d => {
-        const pt = project(d.lat, d.lng);
-        out += `<text x="${pt.x}" y="${pt.y}" fill="#7b8794" font-size="12" font-weight="700" text-anchor="middle">${d.text}</text>`;
+        const pt = projectRaw(d.lat, d.lng);
+        out += `<text x="${pt.x}" y="${pt.y}" fill="#7b8794" font-size="${(11.5/zoom).toFixed(1)}" font-weight="700" text-anchor="middle">${d.text}</text>`;
       });
 
-      out += `<g transform="translate(32, 32)">
-        <circle cx="0" cy="0" r="14" fill="#ffffff" stroke="#cbd2d9" />
-        <text x="0" y="4" text-anchor="middle" fill="#1b365d" font-size="12" font-weight="700">N</text>
-      </g>`;
-
+      // Station hub
       out += `<g>
-        <circle cx="${CX}" cy="${CY}" r="14" fill="#1b365d" fill-opacity="0.16" />
-        <circle cx="${CX}" cy="${CY}" r="6" fill="#1b365d" stroke="#ffffff" stroke-width="2" />
-        <text x="${CX}" y="${CY - 14}" text-anchor="middle" fill="#1b365d" font-size="12" font-weight="700">New St Station</text>
+        <circle cx="${CX}" cy="${CY}" r="${(10*s).toFixed(1)}" fill="#1b365d" fill-opacity="0.16" />
+        <circle cx="${CX}" cy="${CY}" r="${(4.2*s).toFixed(1)}" fill="#1b365d" stroke="#ffffff" stroke-width="${strokeW.toFixed(2)}" />
+        <text x="${CX}" y="${(CY - 10*s).toFixed(1)}" text-anchor="middle" fill="#1b365d" font-size="${(10.5*s).toFixed(1)}" font-weight="700">New St Station</text>
       </g>`;
 
+      // Numbered smaller pins (separated cleanly)
       visible.forEach(p => {
-        const pt = project(p.lat, p.lng);
+        const pt = lastPinCoords.get(p.idx);
         const col = AREA_COLOR[p.area] || "#1967d2";
         const isSel = selectedIdx === p.idx;
         const val = p[currentDur];
         const isCheapest = minVal !== null && val === minVal;
-        const r = isSel ? 11.5 : (isCheapest ? 10.5 : 9.5);
+        const r = isSel ? selR : (isCheapest ? cheapR : baseR);
         out += `<g class="pin" data-idx="${p.idx}">
-          ${isSel ? `<circle cx="${pt.x}" cy="${pt.y}" r="16" fill="${col}" fill-opacity="0.22" />` : ""}
-          <circle cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${isCheapest ? '#137333' : col}" stroke="#ffffff" stroke-width="1.8" />
-          <text x="${pt.x}" y="${pt.y + 3.5}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700" pointer-events="none">${p.id}</text>
+          ${isSel ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${(r + 4.5*s).toFixed(1)}" fill="${col}" fill-opacity="0.22" />` : ""}
+          <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r.toFixed(2)}" fill="${isCheapest ? '#137333' : col}" stroke="#ffffff" stroke-width="${strokeW.toFixed(2)}" />
+          <text x="${pt.x.toFixed(1)}" y="${(pt.y + fontSz * 0.36).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${fontSz.toFixed(2)}" font-weight="700" pointer-events="none">${p.id}</text>
         </g>`;
       });
 
-      const legend = [
+      // Fixed legend bar at bottom of current viewBox
+      const vw = VB_W / zoom, vh = VB_H / zoom;
+      const ly = panY + vh - (14 / zoom);
+      let lx = panX + (16 / zoom);
+      [
         { label: "Cheapest", color: "#137333" },
         { label: "New St", color: "#1967d2" },
         { label: "Chinatown", color: "#d93025" },
@@ -594,12 +685,10 @@
         { label: "Snow Hill", color: "#007b83" },
         { label: "JQ", color: "#e37400" },
         { label: "Westside", color: "#8430ce" },
-      ];
-      let lx = 18;
-      legend.forEach(item => {
-        out += `<circle cx="${lx}" cy="432" r="5" fill="${item.color}" />`;
-        out += `<text x="${lx + 9}" y="436" fill="#52606d" font-size="12">${item.label}</text>`;
-        lx += item.label.length * 7.5 + 28;
+      ].forEach(item => {
+        out += `<circle cx="${lx.toFixed(1)}" cy="${(ly - 3.5/zoom).toFixed(1)}" r="${(4/zoom).toFixed(2)}" fill="${item.color}" />`;
+        out += `<text x="${(lx + 7/zoom).toFixed(1)}" y="${ly.toFixed(1)}" fill="#52606d" font-size="${(11/zoom).toFixed(1)}">${item.label}</text>`;
+        lx += (item.label.length * 6.8 + 24) / zoom;
       });
 
       svg.innerHTML = out;
@@ -612,9 +701,48 @@
       });
     }
 
+    // Drag to pan
+    let isDragging = false, dragStartX = 0, dragStartY = 0, startPanX = 0, startPanY = 0, moved = false;
+    svg.addEventListener("mousedown", e => {
+      if (zoom <= 1) return;
+      isDragging = true; moved = false;
+      dragStartX = e.clientX; dragStartY = e.clientY;
+      startPanX = panX; startPanY = panY;
+      svg.classList.add("dragging");
+    });
+    window.addEventListener("mousemove", e => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+      if (Math.hypot(dx, dy) > 3) moved = true;
+      const rect = svg.getBoundingClientRect();
+      panX = startPanX - (dx / rect.width) * (VB_W / zoom);
+      panY = startPanY - (dy / rect.height) * (VB_H / zoom);
+      render();
+      if (pinnedTooltipIdx !== null) showTooltipForIdx(pinnedTooltipIdx, null);
+    });
+    window.addEventListener("mouseup", () => {
+      if (!isDragging) return;
+      isDragging = false;
+      svg.classList.remove("dragging");
+    });
+
+    svg.addEventListener("wheel", e => {
+      e.preventDefault();
+      zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY);
+    }, { passive: false });
+
     svg.addEventListener("click", () => {
+      if (moved) return;
       pinnedTooltipIdx = null;
       tooltip.classList.remove("show");
+    });
+
+    document.getElementById("zoomIn").addEventListener("click", () => zoomAt(1.35));
+    document.getElementById("zoomOut").addEventListener("click", () => zoomAt(1 / 1.35));
+    document.getElementById("zoomReset").addEventListener("click", () => {
+      zoom = 1; panX = 0; panY = 0;
+      render();
+      if (pinnedTooltipIdx !== null) showTooltipForIdx(pinnedTooltipIdx, null);
     });
 
     areaFilter.addEventListener("change", e => {
@@ -638,9 +766,8 @@
       btn.addEventListener("click", () => {
         currentDur = btn.getAttribute("data-dur");
         document.querySelectorAll("#durButtons button").forEach(b => b.classList.toggle("active", b === btn));
-        if (pinnedTooltipIdx !== null) {
-          selectPark(pinnedTooltipIdx, true);
-        } else {
+        if (pinnedTooltipIdx !== null) selectPark(pinnedTooltipIdx, true);
+        else {
           const bestIdx = findCheapestVisibleIdx();
           if (bestIdx !== null) selectPark(bestIdx, true);
           else render();
@@ -650,6 +777,7 @@
 
     refreshBtn.addEventListener("click", syncFromSheet);
     window.addEventListener("resize", () => {
+      render();
       if (pinnedTooltipIdx !== null) showTooltipForIdx(pinnedTooltipIdx, null);
     });
 
