@@ -294,7 +294,7 @@
           <span id="infoArea" class="info-sub"></span>
         </div>
         <div id="infoMeta" class="info-meta">
-          Selected car park prices appear cleanly here below the map so pins stay 100% visible. Dashed amber ring = CAZ (A4540, £8/day).
+          Selected car park prices appear cleanly here below the map so pins stay 100% visible.
         </div>
       </div>
       <div id="infoPrices" class="info-prices hidden"></div>
@@ -509,11 +509,12 @@
           <div class="tt-cell-val">${fmt(p[d.key])}</div>
         </div>`;
       }).join("");
+      const cazNote = p.caz && !p.caz.toLowerCase().startsWith("inside") ? `CAZ: <strong>${p.caz}</strong> • ` : "";
       return `
         <div class="tt-title">#${p.id} ${p.name}</div>
         <div class="tt-sub">${p.area} • ${p.dist.toFixed(2)} mi (${p.walk})</div>
         <div class="tt-grid">${cells}</div>
-        <div class="tt-caz">CAZ: <strong>${p.caz}</strong> • Click pin for Google Maps</div>
+        <div class="tt-caz">${cazNote}Click pin for Google Maps</div>
       `;
     }
 
@@ -565,7 +566,8 @@
       parkSelect.value = String(idx);
       infoName.textContent = `#${p.id} ${p.name}`;
       infoArea.textContent = `• ${p.area}`;
-      infoMeta.textContent = `${p.dist.toFixed(2)} mi (${p.walk} walk) • CAZ: ${p.caz}`;
+      const cazSuffix = p.caz && !p.caz.toLowerCase().startsWith("inside") ? ` • CAZ: ${p.caz}` : "";
+      infoMeta.textContent = `${p.dist.toFixed(2)} mi (${p.walk} walk)${cazSuffix}`;
       infoPrices.innerHTML = DURS.map(d => {
         const active = currentDur === d.key;
         return `<div class="${active ? 'tt-cell-active' : ''}">
