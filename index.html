@@ -33,7 +33,45 @@
       margin-bottom: 14px;
     }
     h1 { margin: 0; font-size: 18px; color: #1b365d; }
-    .subtitle { margin: 3px 0 0; font-size: 12px; color: #52606d; }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #52606d;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #e8f0fe;
+      color: #1967d2;
+    }
+    .sync-badge.live { background: #e6f4ea; color: #137333; }
+    .sync-badge.offline { background: #fef7e0; color: #b06000; }
+    .sync-btn {
+      border: 1px solid #cbd2d9;
+      background: #fff;
+      color: #1b365d;
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .sync-btn:hover { background: #f4f7fa; }
+    .sheet-link {
+      color: #1967d2;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+    .sheet-link:hover { text-decoration: underline; }
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -91,8 +129,8 @@
       pointer-events: none;
       display: none;
       z-index: 20;
-      min-width: 230px;
-      max-width: 280px;
+      min-width: 240px;
+      max-width: 290px;
       background: #ffffff;
       border: 1.5px solid #1b365d;
       border-radius: 8px;
@@ -155,7 +193,11 @@
     <div class="header">
       <div>
         <h1>Birmingham New Street &amp; Chinatown Parking Map (Within 1.5 Miles)</h1>
-        <p class="subtitle">Hover any numbered pin to pop up prices • Click a pin to open Google Maps directions</p>
+        <div class="subtitle">
+          <span id="syncBadge" class="sync-badge">Syncing with Google Sheet…</span>
+          <button id="refreshBtn" class="sync-btn" type="button">↻ Refresh Prices</button>
+          <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1BY__gPTsghXcSOk6-X6hdMPqMn2dMKKcrI_aGs5H3kQ/edit?gid=2146858056#gid=2146858056" target="_blank" rel="noopener noreferrer">Edit Google Sheet ↗</a>
+        </div>
       </div>
       <div class="controls">
         <select id="areaFilter" aria-label="Filter by Area">
@@ -188,7 +230,7 @@
           <span id="infoArea" class="info-sub"></span>
         </div>
         <div id="infoMeta" class="info-meta">
-          Click a pin to lock selection &amp; get Google Maps directions. Dashed amber ring = Clean Air Zone (A4540, £8/day if non-compliant).
+          Prices sync automatically from your Google Sheet. Click any pin for Google Maps directions. Dashed amber ring = CAZ (A4540, £8/day).
         </div>
       </div>
       <a id="infoLink" href="#" target="_blank" rel="noopener noreferrer" class="map-link">Open in Google Maps ↗</a>
@@ -196,6 +238,7 @@
   </div>
 
   <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTEgSx6qoU7R81vMiyDEjYucNOl1BGe8pBKo2AzYeZu1m7sARCWR4JxsNBP15gslIHUke2hAoINRUvh/pub?gid=2146858056&single=true&output=csv";
     const CENTER = { lat: 52.4778, lng: -1.8989 };
     const AREA_COLOR = {
       "New Street Station": "#1967d2",
@@ -207,44 +250,44 @@
     };
 
     const PARKS = [
-      { id: 1, name: "APCOA New St (Short Stay)", area: "New Street Station", lat: 52.4772, lng: -1.8999, dist: 0.05, walk: "1 min", h1: 3.4, h2: 6.2, h4: 12.0, h24: null, caz: "Inside (£8/day)", q: "Birmingham New Street Station Short Stay Car Park Queens Drive B2 4ND" },
-      { id: 2, name: "Grand Central (Commuter)", area: "New Street Station", lat: 52.4766, lng: -1.8992, dist: 0.05, walk: "1–2 mins", h1: null, h2: null, h4: null, h24: 5.9, caz: "Inside (£8/day)", q: "Grand Central Car Park Hill Street Birmingham B5 4DQ" },
-      { id: 3, name: "Navigation Street", area: "New Street Station", lat: 52.4776, lng: -1.9016, dist: 0.10, walk: "2 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Navigation Street Car Park Birmingham B2 4BT" },
-      { id: 4, name: "Bullring Centre", area: "New Street Station", lat: 52.4776, lng: -1.8944, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Bullring Centre Car Park Birmingham B5 4BU" },
-      { id: 5, name: "Town Hall MSCP", area: "New Street Station", lat: 52.4793, lng: -1.9034, dist: 0.25, walk: "4–5 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Town Hall Multi-Storey Car Park Brunel Street Birmingham B1 1TA" },
-      { id: 6, name: "NCP High Street", area: "New Street Station", lat: 52.4810, lng: -1.8926, dist: 0.35, walk: "6–8 mins", h1: 2.0, h2: 3.5, h4: 6.5, h24: 15.0, caz: "Inside (£8/day)", q: "NCP Car Park Birmingham High Street B4 7LN" },
+      { id: 1, sheetName: "APCOA Birmingham New Street (Short Stay)", name: "APCOA New St (Short Stay)", area: "New Street Station", lat: 52.4772, lng: -1.8999, dist: 0.05, walk: "1 min", h1: 3.4, h2: 6.2, h4: 12.0, h24: null, caz: "Inside (£8/day)", q: "Birmingham New Street Station Short Stay Car Park Queens Drive B2 4ND" },
+      { id: 2, sheetName: "Grand Central Car Park (Commuter Scheme)", name: "Grand Central (Commuter)", area: "New Street Station", lat: 52.4766, lng: -1.8992, dist: 0.05, walk: "1–2 mins", h1: null, h2: null, h4: null, h24: 5.9, caz: "Inside (£8/day)", q: "Grand Central Car Park Hill Street Birmingham B5 4DQ" },
+      { id: 3, sheetName: "Navigation Street Car Park", name: "Navigation Street", area: "New Street Station", lat: 52.4776, lng: -1.9016, dist: 0.10, walk: "2 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Navigation Street Car Park Birmingham B2 4BT" },
+      { id: 4, sheetName: "Bullring Centre Car Park", name: "Bullring Centre", area: "New Street Station", lat: 52.4776, lng: -1.8944, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Bullring Centre Car Park Birmingham B5 4BU" },
+      { id: 5, sheetName: "Town Hall Multi-Storey Car Park", name: "Town Hall MSCP", area: "New Street Station", lat: 52.4793, lng: -1.9034, dist: 0.25, walk: "4–5 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Town Hall Multi-Storey Car Park Brunel Street Birmingham B1 1TA" },
+      { id: 6, sheetName: "NCP Birmingham High Street", name: "NCP High Street", area: "New Street Station", lat: 52.4810, lng: -1.8926, dist: 0.35, walk: "6–8 mins", h1: 2.0, h2: 3.5, h4: 6.5, h24: 15.0, caz: "Inside (£8/day)", q: "NCP Car Park Birmingham High Street B4 7LN" },
 
-      { id: 7, name: "Dudley Street | ANPR", area: "Chinatown / Southside", lat: 52.4761, lng: -1.8976, dist: 0.15, walk: "2–3 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Dudley Street Car Park ANPR Birmingham B5 4EG" },
-      { id: 8, name: "Edgbaston Street (Bullring)", area: "Chinatown / Southside", lat: 52.4759, lng: -1.8958, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Edgbaston Street Car Park Birmingham B5 4RQ" },
-      { id: 9, name: "Horsefair (Apex)", area: "Chinatown / Southside", lat: 52.4747, lng: -1.9008, dist: 0.25, walk: "4–5 mins", h1: 1.0, h2: 2.5, h4: null, h24: null, caz: "Inside (£8/day)", q: "Horsefair Car Park Birmingham B1 1DW" },
-      { id: 10, name: "Chinatown MSCP (Wrottesley St)", area: "Chinatown / Southside", lat: 52.4752, lng: -1.8984, dist: 0.25, walk: "4–5 mins", h1: 3.5, h2: 7.0, h4: 10.5, h24: 24.0, caz: "Inside (£8/day)", q: "China Town Car Park Wrottesley Street Birmingham B5 4RT" },
-      { id: 11, name: "Hurst St & Thorp St Bays", area: "Chinatown / Southside", lat: 52.4749, lng: -1.8969, dist: 0.25, walk: "4–5 mins", h1: 3.1, h2: 4.6, h4: 9.0, h24: null, caz: "Inside (£8/day)", q: "Hurst Street Chinatown Birmingham B5 4TD" },
-      { id: 12, name: "The Arcadian", area: "Chinatown / Southside", lat: 52.4742, lng: -1.8955, dist: 0.30, walk: "5–6 mins", h1: 3.5, h2: 7.0, h4: 9.0, h24: 22.0, caz: "Inside (£8/day)", q: "The Arcadian Car Park Bromsgrove Street Birmingham B5 4TD" },
-      { id: 13, name: "Bromsgrove St Surface", area: "Chinatown / Southside", lat: 52.4733, lng: -1.8946, dist: 0.35, walk: "6 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Bromsgrove Street Car Park Birmingham B5 6RG" },
+      { id: 7, sheetName: "Dudley Street Car Park | ANPR", name: "Dudley Street | ANPR", area: "Chinatown / Southside", lat: 52.4761, lng: -1.8976, dist: 0.15, walk: "2–3 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Dudley Street Car Park ANPR Birmingham B5 4EG" },
+      { id: 8, sheetName: "Edgbaston Street Car Park (Bullring)", name: "Edgbaston Street (Bullring)", area: "Chinatown / Southside", lat: 52.4759, lng: -1.8958, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Edgbaston Street Car Park Birmingham B5 4RQ" },
+      { id: 9, sheetName: "Horsefair Car Park (Apex Parking)", name: "Horsefair (Apex)", area: "Chinatown / Southside", lat: 52.4747, lng: -1.9008, dist: 0.25, walk: "4–5 mins", h1: 1.0, h2: 2.5, h4: null, h24: null, caz: "Inside (£8/day)", q: "Horsefair Car Park Birmingham B1 1DW" },
+      { id: 10, sheetName: "Chinatown Multi-Storey (Wrottesley St)", name: "Chinatown MSCP (Wrottesley St)", area: "Chinatown / Southside", lat: 52.4752, lng: -1.8984, dist: 0.25, walk: "4–5 mins", h1: 3.5, h2: 7.0, h4: 10.5, h24: 24.0, caz: "Inside (£8/day)", q: "China Town Car Park Wrottesley Street Birmingham B5 4RT" },
+      { id: 11, sheetName: "Hurst St & Thorp St On-Street (Discounted Zone)", name: "Hurst St & Thorp St Bays", area: "Chinatown / Southside", lat: 52.4749, lng: -1.8969, dist: 0.25, walk: "4–5 mins", h1: 3.1, h2: 4.6, h4: 9.0, h24: null, caz: "Inside (£8/day)", q: "Hurst Street Chinatown Birmingham B5 4TD" },
+      { id: 12, sheetName: "The Arcadian Car Park", name: "The Arcadian", area: "Chinatown / Southside", lat: 52.4742, lng: -1.8955, dist: 0.30, walk: "5–6 mins", h1: 3.5, h2: 7.0, h4: 9.0, h24: 22.0, caz: "Inside (£8/day)", q: "The Arcadian Car Park Bromsgrove Street Birmingham B5 4TD" },
+      { id: 13, sheetName: "Bromsgrove Street Surface Car Park", name: "Bromsgrove St Surface", area: "Chinatown / Southside", lat: 52.4733, lng: -1.8946, dist: 0.35, walk: "6 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Bromsgrove Street Car Park Birmingham B5 6RG" },
 
-      { id: 14, name: "Moor Street (Bullring)", area: "Eastside / Digbeth", lat: 52.4787, lng: -1.8915, dist: 0.35, walk: "6–7 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Moor Street Car Park Bullring Birmingham B5 4BU" },
-      { id: 15, name: "Millennium Point MSCP", area: "Eastside / Digbeth", lat: 52.4828, lng: -1.8855, dist: 0.70, walk: "14 mins", h1: 4.0, h2: 4.0, h4: 6.8, h24: 13.9, caz: "Inside (£8/day)", q: "Millennium Point Car Park Howe Street Birmingham B4 7AP" },
-      { id: 16, name: "Digbeth / Bradford St Bays", area: "Eastside / Digbeth", lat: 52.4735, lng: -1.8875, dist: 0.75, walk: "12–17 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Bradford Street Digbeth Birmingham B5 6ET" },
-      { id: 17, name: "Digbeth / Custard Factory Lots", area: "Eastside / Digbeth", lat: 52.4750, lng: -1.8828, dist: 0.90, walk: "15–18 mins", h1: 1.5, h2: 3.0, h4: 6.0, h24: 8.0, caz: "Inside (£8/day)", q: "Trinity Street Car Park Digbeth Birmingham B9 4AG" },
+      { id: 14, sheetName: "Moor Street Car Park (Bullring / Selfridges)", name: "Moor Street (Bullring)", area: "Eastside / Digbeth", lat: 52.4787, lng: -1.8915, dist: 0.35, walk: "6–7 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Moor Street Car Park Bullring Birmingham B5 4BU" },
+      { id: 15, sheetName: "Millennium Point Multi-Storey Car Park", name: "Millennium Point MSCP", area: "Eastside / Digbeth", lat: 52.4828, lng: -1.8855, dist: 0.70, walk: "14 mins", h1: 4.0, h2: 4.0, h4: 6.8, h24: 13.9, caz: "Inside (£8/day)", q: "Millennium Point Car Park Howe Street Birmingham B4 7AP" },
+      { id: 16, sheetName: "Digbeth & Irish Quarter On-Street Bays", name: "Digbeth / Bradford St Bays", area: "Eastside / Digbeth", lat: 52.4735, lng: -1.8875, dist: 0.75, walk: "12–17 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Bradford Street Digbeth Birmingham B5 6ET" },
+      { id: 17, sheetName: "Digbeth / Custard Factory Surface Car Parks", name: "Digbeth / Custard Factory Lots", area: "Eastside / Digbeth", lat: 52.4750, lng: -1.8828, dist: 0.90, walk: "15–18 mins", h1: 1.5, h2: 3.0, h4: 6.0, h24: 8.0, caz: "Inside (£8/day)", q: "Trinity Street Car Park Digbeth Birmingham B9 4AG" },
 
-      { id: 18, name: "Snow Hill Station (Livery St)", area: "Snow Hill / Colmore", lat: 52.4832, lng: -1.8995, dist: 0.45, walk: "9 mins", h1: 4.1, h2: 4.1, h4: 6.2, h24: 16.3, caz: "Inside (£8/day)", q: "Birmingham Snow Hill Station Car Park Livery Street B3 2BJ" },
-      { id: 19, name: "Snow Hill Council MSCP", area: "Snow Hill / Colmore", lat: 52.4841, lng: -1.8975, dist: 0.50, walk: "10 mins", h1: 6.0, h2: 6.0, h4: 9.1, h24: 23.0, caz: "Inside (£8/day)", q: "Snow Hill Multi Storey Car Park Birmingham B3 3RJ" },
-      { id: 20, name: "Lionel Street", area: "Snow Hill / Colmore", lat: 52.4836, lng: -1.9038, dist: 0.55, walk: "11 mins", h1: 5.0, h2: 5.0, h4: 9.2, h24: 17.5, caz: "Inside (£8/day)", q: "Lionel Street Car Park Birmingham B3 1DG" },
-      { id: 21, name: "Great Charles Street", area: "Snow Hill / Colmore", lat: 52.4822, lng: -1.9045, dist: 0.55, walk: "11 mins", h1: 4.2, h2: 4.2, h4: 7.1, h24: 14.0, caz: "Inside (£8/day)", q: "Great Charles Street Car Park Birmingham B3 1NR" },
-      { id: 22, name: "B4 Car Park (Weaman St)", area: "Snow Hill / Colmore", lat: 52.4852, lng: -1.8958, dist: 0.60, walk: "12 mins", h1: null, h2: null, h4: null, h24: 17.5, caz: "Inside (£8/day)", q: "B4 Car Park Weaman Street Birmingham B4 6DG" },
-      { id: 23, name: "Royal Angus (Apex)", area: "Snow Hill / Colmore", lat: 52.4856, lng: -1.8940, dist: 0.65, walk: "13 mins", h1: 5.0, h2: null, h4: null, h24: null, caz: "Inside (£8/day)", q: "Royal Angus Car Park Whittall Street Birmingham B4 6DH" },
+      { id: 18, sheetName: "Snow Hill Station Car Park (Livery St)", name: "Snow Hill Station (Livery St)", area: "Snow Hill / Colmore", lat: 52.4832, lng: -1.8995, dist: 0.45, walk: "9 mins", h1: 4.1, h2: 4.1, h4: 6.2, h24: 16.3, caz: "Inside (£8/day)", q: "Birmingham Snow Hill Station Car Park Livery Street B3 2BJ" },
+      { id: 19, sheetName: "Snow Hill Multi-Storey Car Park", name: "Snow Hill Council MSCP", area: "Snow Hill / Colmore", lat: 52.4841, lng: -1.8975, dist: 0.50, walk: "10 mins", h1: 6.0, h2: 6.0, h4: 9.1, h24: 23.0, caz: "Inside (£8/day)", q: "Snow Hill Multi Storey Car Park Birmingham B3 3RJ" },
+      { id: 20, sheetName: "Lionel Street Car Park", name: "Lionel Street", area: "Snow Hill / Colmore", lat: 52.4836, lng: -1.9038, dist: 0.55, walk: "11 mins", h1: 5.0, h2: 5.0, h4: 9.2, h24: 17.5, caz: "Inside (£8/day)", q: "Lionel Street Car Park Birmingham B3 1DG" },
+      { id: 21, sheetName: "Great Charles Street Car Park", name: "Great Charles Street", area: "Snow Hill / Colmore", lat: 52.4822, lng: -1.9045, dist: 0.55, walk: "11 mins", h1: 4.2, h2: 4.2, h4: 7.1, h24: 14.0, caz: "Inside (£8/day)", q: "Great Charles Street Car Park Birmingham B3 1NR" },
+      { id: 22, sheetName: "B4 Car Park (Weaman Street)", name: "B4 Car Park (Weaman St)", area: "Snow Hill / Colmore", lat: 52.4852, lng: -1.8958, dist: 0.60, walk: "12 mins", h1: null, h2: null, h4: null, h24: 17.5, caz: "Inside (£8/day)", q: "B4 Car Park Weaman Street Birmingham B4 6DG" },
+      { id: 23, sheetName: "Royal Angus Car Park (Apex Parking)", name: "Royal Angus (Apex)", area: "Snow Hill / Colmore", lat: 52.4856, lng: -1.8940, dist: 0.65, walk: "13 mins", h1: 5.0, h2: null, h4: null, h24: null, caz: "Inside (£8/day)", q: "Royal Angus Car Park Whittall Street Birmingham B4 6DH" },
 
-      { id: 24, name: "Ludgate Hill", area: "Jewellery Quarter", lat: 52.4846, lng: -1.9032, dist: 0.65, walk: "13 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Ludgate Hill Car Park Birmingham B3 1DW" },
-      { id: 25, name: "Q-Park Newhall Street", area: "Jewellery Quarter", lat: 52.4832, lng: -1.9064, dist: 0.65, walk: "13 mins", h1: null, h2: null, h4: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Newhall Street Birmingham B3 1SW" },
-      { id: 26, name: "Jewellery Quarter MSCP (Vyse St)", area: "Jewellery Quarter", lat: 52.4888, lng: -1.9125, dist: 1.00, walk: "18–20 mins", h1: 2.7, h2: 2.7, h4: 3.8, h24: null, caz: "Edge / Check CAZ", q: "Jewellery Quarter Multi Storey Car Park Vyse Street Birmingham B18 6LP" },
-      { id: 27, name: "JQ Outer Zone On-Street", area: "Jewellery Quarter", lat: 52.4902, lng: -1.9105, dist: 1.00, walk: "18–22 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Outside CAZ (N/W)", q: "Vyse Street Jewellery Quarter Birmingham B18 6HA" },
+      { id: 24, sheetName: "Ludgate Hill Car Park", name: "Ludgate Hill", area: "Jewellery Quarter", lat: 52.4846, lng: -1.9032, dist: 0.65, walk: "13 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Ludgate Hill Car Park Birmingham B3 1DW" },
+      { id: 25, sheetName: "Q-Park Newhall Street", name: "Q-Park Newhall Street", area: "Jewellery Quarter", lat: 52.4832, lng: -1.9064, dist: 0.65, walk: "13 mins", h1: null, h2: null, h4: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Newhall Street Birmingham B3 1SW" },
+      { id: 26, sheetName: "Jewellery Quarter Multi-Storey (Vyse St)", name: "Jewellery Quarter MSCP (Vyse St)", area: "Jewellery Quarter", lat: 52.4888, lng: -1.9125, dist: 1.00, walk: "18–20 mins", h1: 2.7, h2: 2.7, h4: 3.8, h24: null, caz: "Edge / Check CAZ", q: "Jewellery Quarter Multi Storey Car Park Vyse Street Birmingham B18 6LP" },
+      { id: 27, sheetName: "Jewellery Quarter On-Street (Outer Zone)", name: "JQ Outer Zone On-Street", area: "Jewellery Quarter", lat: 52.4902, lng: -1.9105, dist: 1.00, walk: "18–22 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Outside CAZ (N/W)", q: "Vyse Street Jewellery Quarter Birmingham B18 6HA" },
 
-      { id: 28, name: "Q-Park Mailbox", area: "Westside / Five Ways", lat: 52.4758, lng: -1.9068, dist: 0.40, walk: "8–10 mins", h1: 3.3, h2: 6.6, h4: 13.2, h24: 26.0, caz: "Inside (£8/day)", q: "Q-Park Mailbox Royal Mail Street Birmingham B1 1XL" },
-      { id: 29, name: "Granville Street", area: "Westside / Five Ways", lat: 52.4750, lng: -1.9105, dist: 0.55, walk: "11 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Granville Street Car Park Birmingham B1 1JX" },
-      { id: 30, name: "Q-Park Brindleyplace", area: "Westside / Five Ways", lat: 52.4782, lng: -1.9145, dist: 0.70, walk: "14 mins", h1: null, h2: null, h4: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Brindleyplace Brunswick Street Birmingham B1 2JF" },
-      { id: 31, name: "Utilita Arena Birmingham", area: "Westside / Five Ways", lat: 52.4796, lng: -1.9165, dist: 0.75, walk: "15 mins", h1: null, h2: null, h4: null, h24: 18.0, caz: "Inside (£8/day)", q: "Utilita Arena Birmingham Car Park King Edwards Road B1 2AA" },
-      { id: 32, name: "Broadway Plaza (Britannia)", area: "Westside / Five Ways", lat: 52.4730, lng: -1.9205, dist: 1.00, walk: "18–20 mins", h1: 1.5, h2: 2.5, h4: 4.0, h24: 12.0, caz: "Outside CAZ", q: "Broadway Plaza Car Park 220 Ladywood Middleway Birmingham B16 8LP" },
-      { id: 33, name: "Five Ways / Five Ways Metro", area: "Westside / Five Ways", lat: 52.4718, lng: -1.9180, dist: 1.05, walk: "18–20 mins", h1: 3.0, h2: null, h4: null, h24: null, caz: "Edge / A4540", q: "Five Ways Car Park Ruston Street Birmingham B16 8BB" },
+      { id: 28, sheetName: "Q-Park Mailbox", name: "Q-Park Mailbox", area: "Westside / Five Ways", lat: 52.4758, lng: -1.9068, dist: 0.40, walk: "8–10 mins", h1: 3.3, h2: 6.6, h4: 13.2, h24: 26.0, caz: "Inside (£8/day)", q: "Q-Park Mailbox Royal Mail Street Birmingham B1 1XL" },
+      { id: 29, sheetName: "Granville Street Car Park", name: "Granville Street", area: "Westside / Five Ways", lat: 52.4750, lng: -1.9105, dist: 0.55, walk: "11 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Granville Street Car Park Birmingham B1 1JX" },
+      { id: 30, sheetName: "Q-Park Brindleyplace", name: "Q-Park Brindleyplace", area: "Westside / Five Ways", lat: 52.4782, lng: -1.9145, dist: 0.70, walk: "14 mins", h1: null, h2: null, h4: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Brindleyplace Brunswick Street Birmingham B1 2JF" },
+      { id: 31, sheetName: "Utilita Arena Birmingham (North / South / West)", name: "Utilita Arena Birmingham", area: "Westside / Five Ways", lat: 52.4796, lng: -1.9165, dist: 0.75, walk: "15 mins", h1: null, h2: null, h4: null, h24: 18.0, caz: "Inside (£8/day)", q: "Utilita Arena Birmingham Car Park King Edwards Road B1 2AA" },
+      { id: 32, sheetName: "Broadway Plaza (Britannia Parking)", name: "Broadway Plaza (Britannia)", area: "Westside / Five Ways", lat: 52.4730, lng: -1.9205, dist: 1.00, walk: "18–20 mins", h1: 1.5, h2: 2.5, h4: 4.0, h24: 12.0, caz: "Outside CAZ", q: "Broadway Plaza Car Park 220 Ladywood Middleway Birmingham B16 8LP" },
+      { id: 33, sheetName: "Five Ways / Five Ways Metro Car Parks", name: "Five Ways / Five Ways Metro", area: "Westside / Five Ways", lat: 52.4718, lng: -1.9180, dist: 1.05, walk: "18–20 mins", h1: 3.0, h2: null, h4: null, h24: null, caz: "Edge / A4540", q: "Five Ways Car Park Ruston Street Birmingham B16 8BB" },
     ];
 
     const CX = 460, CY = 250;
@@ -259,6 +302,82 @@
       };
     }
     const fmt = v => (v == null ? "—" : `£${v.toFixed(2)}`);
+
+    function parsePrice(str) {
+      if (!str) return null;
+      const cleaned = str.replace(/[£,\s]/g, "").trim();
+      if (!cleaned || cleaned.toUpperCase() === "N/A" || cleaned === "—" || cleaned === "-") return null;
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cell); cell = ""; }
+          else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ""; }
+          else { cell += ch; }
+        }
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    const syncBadge = document.getElementById("syncBadge");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    async function syncFromSheet() {
+      syncBadge.className = "sync-badge";
+      syncBadge.textContent = "Syncing with Google Sheet…";
+      try {
+        const resp = await fetch(`${SHEET_CSV_URL}&_t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const csvText = await resp.text();
+        const rows = parseCSV(csvText);
+
+        // Build lookup by normalized car park name
+        const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const byName = new Map();
+        PARKS.forEach(p => {
+          byName.set(norm(p.sheetName), p);
+          byName.set(norm(p.name), p);
+        });
+
+        let matched = 0;
+        for (const r of rows) {
+          if (r.length < 13) continue;
+          const p = byName.get(norm(r[1]));
+          if (!p) continue;
+          const d = parseFloat(r[5]);
+          if (Number.isFinite(d)) p.dist = d;
+          if (r[6] && r[6].trim()) p.walk = r[6].trim();
+          p.h1 = parsePrice(r[7]);
+          p.h2 = parsePrice(r[8]);
+          p.h4 = parsePrice(r[10]);
+          p.h24 = parsePrice(r[12]);
+          if (r[13] && r[13].trim()) p.caz = r[13].trim();
+          matched++;
+        }
+
+        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        syncBadge.className = "sync-badge live";
+        syncBadge.textContent = `● Live from Google Sheet (${matched} synced at ${timeStr})`;
+        render();
+        if (selectedIdx !== null) selectPark(selectedIdx);
+      } catch (err) {
+        syncBadge.className = "sync-badge offline";
+        syncBadge.textContent = "Offline snapshot (couldn't reach Google Sheet)";
+      }
+    }
 
     let currentArea = "ALL", currentDur = "h1", selectedIdx = null;
     const mapWrap = document.getElementById("mapWrap");
@@ -302,9 +421,7 @@
       tooltip.style.top = `${Math.max(8, top)}px`;
     }
 
-    function hideTooltip() {
-      tooltip.classList.remove("show");
-    }
+    function hideTooltip() { tooltip.classList.remove("show"); }
 
     function selectPark(idx) {
       selectedIdx = idx;
@@ -417,7 +534,10 @@
         render();
       });
     });
+    refreshBtn.addEventListener("click", syncFromSheet);
+
     render();
+    syncFromSheet();
   </script>
 </body>
 </html>
