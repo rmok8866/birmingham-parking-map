@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birmingham New Street &amp; Chinatown Parking Map (1.5 Miles)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f4f7fa;
+      color: #1b365d;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #d0d7de;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 18px; color: #1b365d; }
+    .subtitle { margin: 3px 0 0; font-size: 12px; color: #52606d; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    select {
+      padding: 6px 10px;
+      border: 1px solid #cbd2d9;
+      border-radius: 6px;
+      background: #fff;
+      color: #1b365d;
+      font-size: 13px;
+    }
+    .btn-group {
+      display: inline-flex;
+      border: 1px solid #cbd2d9;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .btn-group button {
+      border: none;
+      background: #fff;
+      color: #1b365d;
+      padding: 6px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      border-right: 1px solid #e4e7eb;
+    }
+    .btn-group button:last-child { border-right: none; }
+    .btn-group button.active {
+      background: #1b365d;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      background: #fbfcfd;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 700px;
+      height: auto;
+      user-select: none;
+    }
+    .pin { cursor: pointer; }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      z-index: 20;
+      min-width: 230px;
+      max-width: 280px;
+      background: #ffffff;
+      border: 1.5px solid #1b365d;
+      border-radius: 8px;
+      padding: 9px 11px;
+      box-shadow: 0 8px 20px rgba(27, 54, 93, 0.18);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .tooltip.show { display: block; }
+    .tt-title { font-weight: 700; color: #1b365d; font-size: 13px; margin-bottom: 2px; }
+    .tt-sub { color: #52606d; font-size: 11.5px; margin-bottom: 6px; }
+    .tt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #f4f7fa;
+      border-radius: 6px;
+      padding: 5px;
+      text-align: center;
+      margin-bottom: 5px;
+    }
+    .tt-cell-lbl { font-size: 10.5px; color: #616e7c; }
+    .tt-cell-val { font-size: 12px; font-weight: 700; color: #1b365d; }
+    .tt-cell-active { background: #e6f4ea; border-radius: 4px; }
+    .tt-cell-active .tt-cell-val { color: #137333; }
+    .tt-caz { font-size: 11px; color: #52606d; }
+    .info-bar {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .info-name { font-weight: 700; color: #1b365d; }
+    .info-sub { color: #52606d; margin-left: 6px; }
+    .info-meta { color: #334e68; margin-top: 4px; font-size: 12.5px; }
+    .map-link {
+      display: none;
+      padding: 7px 12px;
+      background: #1967d2;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .map-link:hover { background: #1557b0; }
+    .map-link.show { display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Birmingham New Street &amp; Chinatown Parking Map (Within 1.5 Miles)</h1>
+        <p class="subtitle">Hover any numbered pin to pop up prices • Click a pin to open Google Maps directions</p>
+      </div>
+      <div class="controls">
+        <select id="areaFilter" aria-label="Filter by Area">
+          <option value="ALL">All Areas (33)</option>
+          <option value="New Street Station">New Street Station (6)</option>
+          <option value="Chinatown / Southside">Chinatown / Southside (7)</option>
+          <option value="Eastside / Digbeth">Eastside / Digbeth (4)</option>
+          <option value="Snow Hill / Colmore">Snow Hill / Colmore (6)</option>
+          <option value="Jewellery Quarter">Jewellery Quarter (4)</option>
+          <option value="Westside / Five Ways">Westside / Five Ways (6)</option>
+        </select>
+        <div id="durButtons" class="btn-group">
+          <button data-dur="h1" class="active">1h</button>
+          <button data-dur="h2">2h</button>
+          <button data-dur="h4">4h</button>
+          <button data-dur="h24">24h</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mapWrap" class="map-wrap">
+      <svg id="mapSvg" viewBox="0 0 880 450" role="img" aria-label="Interactive parking map near Birmingham New Street Station"></svg>
+      <div id="tooltip" class="tooltip"></div>
+    </div>
+
+    <div class="info-bar">
+      <div>
+        <div>
+          <span id="infoName" class="info-name">Point to any numbered car park pin to pop up its prices</span>
+          <span id="infoArea" class="info-sub"></span>
+        </div>
+        <div id="infoMeta" class="info-meta">
+          Click a pin to lock selection &amp; get Google Maps directions. Dashed amber ring = Clean Air Zone (A4540, £8/day if non-compliant).
+        </div>
+      </div>
+      <a id="infoLink" href="#" target="_blank" rel="noopener noreferrer" class="map-link">Open in Google Maps ↗</a>
+    </div>
+  </div>
+
+  <script>
+    const CENTER = { lat: 52.4778, lng: -1.8989 };
+    const AREA_COLOR = {
+      "New Street Station": "#1967d2",
+      "Chinatown / Southside": "#d93025",
+      "Eastside / Digbeth": "#188038",
+      "Snow Hill / Colmore": "#007b83",
+      "Jewellery Quarter": "#e37400",
+      "Westside / Five Ways": "#8430ce",
+    };
+
+    const PARKS = [
+      { id: 1, name: "APCOA New St (Short Stay)", area: "New Street Station", lat: 52.4772, lng: -1.8999, dist: 0.05, walk: "1 min", h1: 3.4, h2: 6.2, h4: 12.0, h24: null, caz: "Inside (£8/day)", q: "Birmingham New Street Station Short Stay Car Park Queens Drive B2 4ND" },
+      { id: 2, name: "Grand Central (Commuter)", area: "New Street Station", lat: 52.4766, lng: -1.8992, dist: 0.05, walk: "1–2 mins", h1: null, h2: null, h4: null, h24: 5.9, caz: "Inside (£8/day)", q: "Grand Central Car Park Hill Street Birmingham B5 4DQ" },
+      { id: 3, name: "Navigation Street", area: "New Street Station", lat: 52.4776, lng: -1.9016, dist: 0.10, walk: "2 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Navigation Street Car Park Birmingham B2 4BT" },
+      { id: 4, name: "Bullring Centre", area: "New Street Station", lat: 52.4776, lng: -1.8944, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Bullring Centre Car Park Birmingham B5 4BU" },
+      { id: 5, name: "Town Hall MSCP", area: "New Street Station", lat: 52.4793, lng: -1.9034, dist: 0.25, walk: "4–5 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Town Hall Multi-Storey Car Park Brunel Street Birmingham B1 1TA" },
+      { id: 6, name: "NCP High Street", area: "New Street Station", lat: 52.4810, lng: -1.8926, dist: 0.35, walk: "6–8 mins", h1: 2.0, h2: 3.5, h4: 6.5, h24: 15.0, caz: "Inside (£8/day)", q: "NCP Car Park Birmingham High Street B4 7LN" },
+
+      { id: 7, name: "Dudley Street | ANPR", area: "Chinatown / Southside", lat: 52.4761, lng: -1.8976, dist: 0.15, walk: "2–3 mins", h1: 5.1, h2: 5.1, h4: 7.7, h24: 23.0, caz: "Inside (£8/day)", q: "Dudley Street Car Park ANPR Birmingham B5 4EG" },
+      { id: 8, name: "Edgbaston Street (Bullring)", area: "Chinatown / Southside", lat: 52.4759, lng: -1.8958, dist: 0.20, walk: "3–4 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Edgbaston Street Car Park Birmingham B5 4RQ" },
+      { id: 9, name: "Horsefair (Apex)", area: "Chinatown / Southside", lat: 52.4747, lng: -1.9008, dist: 0.25, walk: "4–5 mins", h1: 1.0, h2: 2.5, h4: null, h24: null, caz: "Inside (£8/day)", q: "Horsefair Car Park Birmingham B1 1DW" },
+      { id: 10, name: "Chinatown MSCP (Wrottesley St)", area: "Chinatown / Southside", lat: 52.4752, lng: -1.8984, dist: 0.25, walk: "4–5 mins", h1: 3.5, h2: 7.0, h4: 10.5, h24: 24.0, caz: "Inside (£8/day)", q: "China Town Car Park Wrottesley Street Birmingham B5 4RT" },
+      { id: 11, name: "Hurst St & Thorp St Bays", area: "Chinatown / Southside", lat: 52.4749, lng: -1.8969, dist: 0.25, walk: "4–5 mins", h1: 3.1, h2: 4.6, h4: 9.0, h24: null, caz: "Inside (£8/day)", q: "Hurst Street Chinatown Birmingham B5 4TD" },
+      { id: 12, name: "The Arcadian", area: "Chinatown / Southside", lat: 52.4742, lng: -1.8955, dist: 0.30, walk: "5–6 mins", h1: 3.5, h2: 7.0, h4: 9.0, h24: 22.0, caz: "Inside (£8/day)", q: "The Arcadian Car Park Bromsgrove Street Birmingham B5 4TD" },
+      { id: 13, name: "Bromsgrove St Surface", area: "Chinatown / Southside", lat: 52.4733, lng: -1.8946, dist: 0.35, walk: "6 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Bromsgrove Street Car Park Birmingham B5 6RG" },
+
+      { id: 14, name: "Moor Street (Bullring)", area: "Eastside / Digbeth", lat: 52.4787, lng: -1.8915, dist: 0.35, walk: "6–7 mins", h1: 4.0, h2: 6.5, h4: 11.5, h24: 20.0, caz: "Inside (£8/day)", q: "Moor Street Car Park Bullring Birmingham B5 4BU" },
+      { id: 15, name: "Millennium Point MSCP", area: "Eastside / Digbeth", lat: 52.4828, lng: -1.8855, dist: 0.70, walk: "14 mins", h1: 4.0, h2: 4.0, h4: 6.8, h24: 13.9, caz: "Inside (£8/day)", q: "Millennium Point Car Park Howe Street Birmingham B4 7AP" },
+      { id: 16, name: "Digbeth / Bradford St Bays", area: "Eastside / Digbeth", lat: 52.4735, lng: -1.8875, dist: 0.75, walk: "12–17 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Bradford Street Digbeth Birmingham B5 6ET" },
+      { id: 17, name: "Digbeth / Custard Factory Lots", area: "Eastside / Digbeth", lat: 52.4750, lng: -1.8828, dist: 0.90, walk: "15–18 mins", h1: 1.5, h2: 3.0, h4: 6.0, h24: 8.0, caz: "Inside (£8/day)", q: "Trinity Street Car Park Digbeth Birmingham B9 4AG" },
+
+      { id: 18, name: "Snow Hill Station (Livery St)", area: "Snow Hill / Colmore", lat: 52.4832, lng: -1.8995, dist: 0.45, walk: "9 mins", h1: 4.1, h2: 4.1, h4: 6.2, h24: 16.3, caz: "Inside (£8/day)", q: "Birmingham Snow Hill Station Car Park Livery Street B3 2BJ" },
+      { id: 19, name: "Snow Hill Council MSCP", area: "Snow Hill / Colmore", lat: 52.4841, lng: -1.8975, dist: 0.50, walk: "10 mins", h1: 6.0, h2: 6.0, h4: 9.1, h24: 23.0, caz: "Inside (£8/day)", q: "Snow Hill Multi Storey Car Park Birmingham B3 3RJ" },
+      { id: 20, name: "Lionel Street", area: "Snow Hill / Colmore", lat: 52.4836, lng: -1.9038, dist: 0.55, walk: "11 mins", h1: 5.0, h2: 5.0, h4: 9.2, h24: 17.5, caz: "Inside (£8/day)", q: "Lionel Street Car Park Birmingham B3 1DG" },
+      { id: 21, name: "Great Charles Street", area: "Snow Hill / Colmore", lat: 52.4822, lng: -1.9045, dist: 0.55, walk: "11 mins", h1: 4.2, h2: 4.2, h4: 7.1, h24: 14.0, caz: "Inside (£8/day)", q: "Great Charles Street Car Park Birmingham B3 1NR" },
+      { id: 22, name: "B4 Car Park (Weaman St)", area: "Snow Hill / Colmore", lat: 52.4852, lng: -1.8958, dist: 0.60, walk: "12 mins", h1: null, h2: null, h4: null, h24: 17.5, caz: "Inside (£8/day)", q: "B4 Car Park Weaman Street Birmingham B4 6DG" },
+      { id: 23, name: "Royal Angus (Apex)", area: "Snow Hill / Colmore", lat: 52.4856, lng: -1.8940, dist: 0.65, walk: "13 mins", h1: 5.0, h2: null, h4: null, h24: null, caz: "Inside (£8/day)", q: "Royal Angus Car Park Whittall Street Birmingham B4 6DH" },
+
+      { id: 24, name: "Ludgate Hill", area: "Jewellery Quarter", lat: 52.4846, lng: -1.9032, dist: 0.65, walk: "13 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Ludgate Hill Car Park Birmingham B3 1DW" },
+      { id: 25, name: "Q-Park Newhall Street", area: "Jewellery Quarter", lat: 52.4832, lng: -1.9064, dist: 0.65, walk: "13 mins", h1: null, h2: null, h4: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Newhall Street Birmingham B3 1SW" },
+      { id: 26, name: "Jewellery Quarter MSCP (Vyse St)", area: "Jewellery Quarter", lat: 52.4888, lng: -1.9125, dist: 1.00, walk: "18–20 mins", h1: 2.7, h2: 2.7, h4: 3.8, h24: null, caz: "Edge / Check CAZ", q: "Jewellery Quarter Multi Storey Car Park Vyse Street Birmingham B18 6LP" },
+      { id: 27, name: "JQ Outer Zone On-Street", area: "Jewellery Quarter", lat: 52.4902, lng: -1.9105, dist: 1.00, walk: "18–22 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Outside CAZ (N/W)", q: "Vyse Street Jewellery Quarter Birmingham B18 6HA" },
+
+      { id: 28, name: "Q-Park Mailbox", area: "Westside / Five Ways", lat: 52.4758, lng: -1.9068, dist: 0.40, walk: "8–10 mins", h1: 3.3, h2: 6.6, h4: 13.2, h24: 26.0, caz: "Inside (£8/day)", q: "Q-Park Mailbox Royal Mail Street Birmingham B1 1XL" },
+      { id: 29, name: "Granville Street", area: "Westside / Five Ways", lat: 52.4750, lng: -1.9105, dist: 0.55, walk: "11 mins", h1: 2.0, h2: 3.2, h4: 6.2, h24: null, caz: "Inside (£8/day)", q: "Granville Street Car Park Birmingham B1 1JX" },
+      { id: 30, name: "Q-Park Brindleyplace", area: "Westside / Five Ways", lat: 52.4782, lng: -1.9145, dist: 0.70, walk: "14 mins", h1: null, h2: null, h4: null, h24: 12.0, caz: "Inside (£8/day)", q: "Q-Park Brindleyplace Brunswick Street Birmingham B1 2JF" },
+      { id: 31, name: "Utilita Arena Birmingham", area: "Westside / Five Ways", lat: 52.4796, lng: -1.9165, dist: 0.75, walk: "15 mins", h1: null, h2: null, h4: null, h24: 18.0, caz: "Inside (£8/day)", q: "Utilita Arena Birmingham Car Park King Edwards Road B1 2AA" },
+      { id: 32, name: "Broadway Plaza (Britannia)", area: "Westside / Five Ways", lat: 52.4730, lng: -1.9205, dist: 1.00, walk: "18–20 mins", h1: 1.5, h2: 2.5, h4: 4.0, h24: 12.0, caz: "Outside CAZ", q: "Broadway Plaza Car Park 220 Ladywood Middleway Birmingham B16 8LP" },
+      { id: 33, name: "Five Ways / Five Ways Metro", area: "Westside / Five Ways", lat: 52.4718, lng: -1.9180, dist: 1.05, walk: "18–20 mins", h1: 3.0, h2: null, h4: null, h24: null, caz: "Edge / A4540", q: "Five Ways Car Park Ruston Street Birmingham B16 8BB" },
+    ];
+
+    const CX = 460, CY = 250;
+    const MILES_PER_DEG_LAT = 69.0;
+    const MILES_PER_DEG_LNG = 69.0 * Math.cos((CENTER.lat * Math.PI) / 180);
+    const PX_PER_MILE = 195;
+
+    function project(lat, lng) {
+      return {
+        x: CX + (lng - CENTER.lng) * MILES_PER_DEG_LNG * PX_PER_MILE,
+        y: CY - (lat - CENTER.lat) * MILES_PER_DEG_LAT * PX_PER_MILE,
+      };
+    }
+    const fmt = v => (v == null ? "—" : `£${v.toFixed(2)}`);
+
+    let currentArea = "ALL", currentDur = "h1", selectedIdx = null;
+    const mapWrap = document.getElementById("mapWrap");
+    const svg = document.getElementById("mapSvg");
+    const tooltip = document.getElementById("tooltip");
+    const infoName = document.getElementById("infoName");
+    const infoArea = document.getElementById("infoArea");
+    const infoMeta = document.getElementById("infoMeta");
+    const infoLink = document.getElementById("infoLink");
+
+    function showTooltip(idx, evt) {
+      const p = PARKS[idx];
+      tooltip.innerHTML = `
+        <div class="tt-title">#${p.id} ${p.name}</div>
+        <div class="tt-sub">${p.area} • ${p.dist.toFixed(2)} mi (${p.walk})</div>
+        <div class="tt-grid">
+          <div class="${currentDur === 'h1' ? 'tt-cell-active' : ''}"><div class="tt-cell-lbl">1h</div><div class="tt-cell-val">${fmt(p.h1)}</div></div>
+          <div class="${currentDur === 'h2' ? 'tt-cell-active' : ''}"><div class="tt-cell-lbl">2h</div><div class="tt-cell-val">${fmt(p.h2)}</div></div>
+          <div class="${currentDur === 'h4' ? 'tt-cell-active' : ''}"><div class="tt-cell-lbl">4h</div><div class="tt-cell-val">${fmt(p.h4)}</div></div>
+          <div class="${currentDur === 'h24' ? 'tt-cell-active' : ''}"><div class="tt-cell-lbl">24h</div><div class="tt-cell-val">${fmt(p.h24)}</div></div>
+        </div>
+        <div class="tt-caz">CAZ: <strong>${p.caz}</strong> • Click pin for Google Maps</div>
+      `;
+      tooltip.classList.add("show");
+      positionTooltip(evt);
+    }
+
+    function positionTooltip(evt) {
+      const rect = mapWrap.getBoundingClientRect();
+      const ttW = tooltip.offsetWidth || 250;
+      const ttH = tooltip.offsetHeight || 110;
+      let left = evt.clientX - rect.left + mapWrap.scrollLeft + 14;
+      let top = evt.clientY - rect.top - ttH - 12;
+      if (left + ttW > mapWrap.scrollLeft + rect.width - 8) {
+        left = evt.clientX - rect.left + mapWrap.scrollLeft - ttW - 14;
+      }
+      if (top < 8) {
+        top = evt.clientY - rect.top + 16;
+      }
+      tooltip.style.left = `${Math.max(8, left)}px`;
+      tooltip.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove("show");
+    }
+
+    function selectPark(idx) {
+      selectedIdx = idx;
+      const p = PARKS[idx];
+      infoName.textContent = `#${p.id} ${p.name}`;
+      infoArea.textContent = `• ${p.area} • ${p.dist.toFixed(2)} mi (${p.walk}) • CAZ: ${p.caz}`;
+      infoMeta.textContent = `1h: ${fmt(p.h1)}   |   2h: ${fmt(p.h2)}   |   4h: ${fmt(p.h4)}   |   24h: ${fmt(p.h24)}`;
+      infoLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q)}`;
+      infoLink.classList.add("show");
+      render();
+    }
+
+    function render() {
+      const visible = PARKS.map((p, idx) => ({ ...p, idx }))
+        .filter(p => currentArea === "ALL" || p.area === currentArea);
+      const vals = visible.map(p => p[currentDur]).filter(v => v != null);
+      const minVal = vals.length ? Math.min(...vals) : null;
+
+      const cazCoords = [
+        [52.4875, -1.9080], [52.4892, -1.8980], [52.4870, -1.8860],
+        [52.4810, -1.8800], [52.4725, -1.8825], [52.4695, -1.8940],
+        [52.4708, -1.9110], [52.4748, -1.9188], [52.4820, -1.9175]
+      ];
+      const cazPts = cazCoords.map(([la, ln]) => {
+        const pt = project(la, ln);
+        return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+      }).join(" ");
+
+      let out = "";
+      [0.25, 0.5, 1.0].forEach(mi => {
+        const rad = mi * PX_PER_MILE;
+        out += `<circle cx="${CX}" cy="${CY}" r="${rad}" fill="none" stroke="#cbd2d9" stroke-width="1" stroke-dasharray="4 4" />`;
+        out += `<text x="${CX + rad + 5}" y="${CY + 4}" fill="#616e7c" font-size="12">${mi} mi</text>`;
+      });
+
+      out += `<polygon points="${cazPts}" fill="#f59e0b" fill-opacity="0.07" stroke="#d97706" stroke-width="1.8" stroke-dasharray="7 4" />`;
+      const cazLbl = project(52.4882, -1.8835);
+      out += `<text x="${cazLbl.x}" y="${cazLbl.y}" fill="#b45309" font-size="12" font-weight="700">CAZ Boundary (A4540)</text>`;
+
+      [
+        { text: "JEWELLERY QUARTER", lat: 52.4914, lng: -1.9165 },
+        { text: "SNOW HILL / COLMORE", lat: 52.4876, lng: -1.8955 },
+        { text: "EASTSIDE / DIGBETH", lat: 52.4800, lng: -1.8780 },
+        { text: "WESTSIDE / FIVE WAYS", lat: 52.4702, lng: -1.9225 },
+        { text: "CHINATOWN / SOUTHSIDE", lat: 52.4712, lng: -1.8965 },
+      ].forEach(d => {
+        const pt = project(d.lat, d.lng);
+        out += `<text x="${pt.x}" y="${pt.y}" fill="#7b8794" font-size="12" font-weight="700" text-anchor="middle">${d.text}</text>`;
+      });
+
+      out += `<g transform="translate(32, 32)">
+        <circle cx="0" cy="0" r="14" fill="#ffffff" stroke="#cbd2d9" />
+        <text x="0" y="4" text-anchor="middle" fill="#1b365d" font-size="12" font-weight="700">N</text>
+      </g>`;
+
+      out += `<g>
+        <circle cx="${CX}" cy="${CY}" r="14" fill="#1b365d" fill-opacity="0.16" />
+        <circle cx="${CX}" cy="${CY}" r="6" fill="#1b365d" stroke="#ffffff" stroke-width="2" />
+        <text x="${CX}" y="${CY - 14}" text-anchor="middle" fill="#1b365d" font-size="12" font-weight="700">New St Station</text>
+      </g>`;
+
+      visible.forEach(p => {
+        const pt = project(p.lat, p.lng);
+        const col = AREA_COLOR[p.area] || "#1967d2";
+        const isSel = selectedIdx === p.idx;
+        const val = p[currentDur];
+        const isCheapest = minVal !== null && val === minVal;
+        const r = isSel ? 11.5 : (isCheapest ? 10.5 : 9.5);
+        out += `<g class="pin" data-idx="${p.idx}">
+          ${isSel ? `<circle cx="${pt.x}" cy="${pt.y}" r="16" fill="${col}" fill-opacity="0.22" />` : ""}
+          <circle cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${isCheapest ? '#137333' : col}" stroke="#ffffff" stroke-width="1.8" />
+          <text x="${pt.x}" y="${pt.y + 3.5}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700" pointer-events="none">${p.id}</text>
+        </g>`;
+      });
+
+      const legend = [
+        { label: "Cheapest", color: "#137333" },
+        { label: "New St", color: "#1967d2" },
+        { label: "Chinatown", color: "#d93025" },
+        { label: "Digbeth", color: "#188038" },
+        { label: "Snow Hill", color: "#007b83" },
+        { label: "JQ", color: "#e37400" },
+        { label: "Westside", color: "#8430ce" },
+      ];
+      let lx = 18;
+      legend.forEach(item => {
+        out += `<circle cx="${lx}" cy="432" r="5" fill="${item.color}" />`;
+        out += `<text x="${lx + 9}" y="436" fill="#52606d" font-size="12">${item.label}</text>`;
+        lx += item.label.length * 7.5 + 28;
+      });
+
+      svg.innerHTML = out;
+      svg.querySelectorAll("[data-idx]").forEach(el => {
+        const idx = Number(el.getAttribute("data-idx"));
+        el.addEventListener("mouseenter", e => showTooltip(idx, e));
+        el.addEventListener("mousemove", e => positionTooltip(e));
+        el.addEventListener("mouseleave", hideTooltip);
+        el.addEventListener("click", () => selectPark(idx));
+      });
+    }
+
+    document.getElementById("areaFilter").addEventListener("change", e => {
+      currentArea = e.target.value;
+      render();
+    });
+    document.querySelectorAll("#durButtons button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentDur = btn.getAttribute("data-dur");
+        document.querySelectorAll("#durButtons button").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+    render();
+  </script>
+</body>
+</html>
