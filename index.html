@@ -180,19 +180,31 @@
     .info-bar {
       margin-top: 10px;
       padding: 12px 14px;
-      border: 1px solid #d0d7de;
+      border: 1.5px solid #cbd2d9;
       border-radius: 8px;
       background: #f8fafc;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       font-size: 13px;
     }
+    .info-left { min-width: 240px; flex: 1; }
+    .info-prices {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(46px, 1fr));
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 5px;
+      text-align: center;
+    }
+    .info-prices.hidden { display: none; }
     .info-name { font-weight: 700; color: #1b365d; }
-    .info-sub { color: #52606d; margin-left: 6px; }
-    .info-meta { color: #334e68; margin-top: 4px; font-size: 12px; }
+    .info-sub { color: #52606d; margin-left: 6px; font-size: 12px; }
+    .info-meta { color: #334e68; margin-top: 3px; font-size: 12px; }
     .map-link {
       display: none;
       padding: 7px 12px;
@@ -256,15 +268,16 @@
     </div>
 
     <div class="info-bar">
-      <div>
+      <div class="info-left">
         <div>
-          <span id="infoName" class="info-name">Point to any numbered pin or pick from the dropdowns above</span>
+          <span id="infoName" class="info-name">Hover any numbered pin or pick from the dropdowns above</span>
           <span id="infoArea" class="info-sub"></span>
         </div>
         <div id="infoMeta" class="info-meta">
-          Popup automatically follows your Area, Car Park, and Duration (1h–6h, 24h) selection. Dashed amber ring = CAZ (A4540, £8/day).
+          Selected car park prices appear cleanly here below the map so pins stay 100% visible. Dashed amber ring = CAZ (A4540, £8/day).
         </div>
       </div>
+      <div id="infoPrices" class="info-prices hidden"></div>
       <a id="infoLink" href="#" target="_blank" rel="noopener noreferrer" class="map-link">Open in Google Maps ↗</a>
     </div>
   </div>
@@ -357,6 +370,7 @@
     const infoName = document.getElementById("infoName");
     const infoArea = document.getElementById("infoArea");
     const infoMeta = document.getElementById("infoMeta");
+    const infoPrices = document.getElementById("infoPrices");
     const infoLink = document.getElementById("infoLink");
 
     const fmt = v => (v == null ? "—" : `£${v.toFixed(2)}`);
@@ -513,22 +527,29 @@
     }
 
     function hideTooltip() {
-      if (pinnedTooltipIdx !== null) showTooltipForIdx(pinnedTooltipIdx, null);
-      else tooltip.classList.remove("show");
+      tooltip.classList.remove("show");
     }
 
-    function selectPark(idx, pinPopup = true) {
+    function selectPark(idx) {
       selectedIdx = idx;
-      if (pinPopup) pinnedTooltipIdx = idx;
+      pinnedTooltipIdx = null;
+      hideTooltip();
       const p = PARKS[idx];
       parkSelect.value = String(idx);
       infoName.textContent = `#${p.id} ${p.name}`;
-      infoArea.textContent = `• ${p.area} • ${p.dist.toFixed(2)} mi (${p.walk}) • CAZ: ${p.caz}`;
-      infoMeta.textContent = DURS.map(d => `${d.lbl}: ${fmt(p[d.key])}`).join("  |  ");
+      infoArea.textContent = `• ${p.area}`;
+      infoMeta.textContent = `${p.dist.toFixed(2)} mi (${p.walk} walk) • CAZ: ${p.caz}`;
+      infoPrices.innerHTML = DURS.map(d => {
+        const active = currentDur === d.key;
+        return `<div class="${active ? 'tt-cell-active' : ''}">
+          <div class="tt-cell-lbl">${d.lbl}</div>
+          <div class="tt-cell-val">${fmt(p[d.key])}</div>
+        </div>`;
+      }).join("");
+      infoPrices.classList.remove("hidden");
       infoLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q)}`;
       infoLink.classList.add("show");
       render();
-      if (pinPopup) showTooltipForIdx(idx, null);
     }
 
     function findCheapestVisibleIdx() {
